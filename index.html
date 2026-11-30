@@ -182,7 +182,7 @@
 'use strict';
 // ------------------------------------------------------------------ מצב ושמירה מקומית
 var KEY = 'tazkorot-v1';
-var VERSION = '30.11.26-1144';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
+var VERSION = '30.11.26-1202';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
 var st = { items: {}, queue: [], v: 0, url: '' };
 try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) st = saved; } catch (e) {}
 var ui = { tab: 'open', q: '', online: null, busy: false, sheet: null };
@@ -406,7 +406,7 @@ function sheetEdit(id) {
   });
 }
 
-var ADD_KEYS = [['m10', '10 דקות'], ['m30', '30 דקות'], ['h1', 'שעה'], ['h3', '3 שעות'], ['eve', 'הערב 20:00'], ['tom', 'מחר 7:00'], ['tom14', 'מחר 14:00'], ['tom19', 'מחר 19:00'], ['wk', 'בעוד שבוע']];
+var ADD_KEYS = SNOOZE_KEYS.map(function (k) { return [k[0], k[1].replace(/‏/g, '')]; });      // אותם לחצנים כמו בדחייה
 var ADD_REPS = [['', 'פעם אחת'], ['d', 'כל יום'], ['w', 'כל שבוע'], ['m', 'כל חודש']];
 function sheetAdd() {
   var h = '<div class="shead"><h2>תזכורת חדשה</h2><span class="sbtns"><button class="canceltop" id="noTop">ביטול</button><button class="savetop" id="okTop" disabled>שמור</button></span></div>' +
