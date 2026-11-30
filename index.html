@@ -131,6 +131,11 @@
   .pick.set b { color: var(--text); font-weight: 600; }
   .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; margin: 0; padding: 0; -webkit-appearance: none; appearance: none; font-size: 16px; }
   .preview.bad, .preview.bad b { color: var(--red); }
+  .grid.four { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid.four button { font-size: 14px; }
+  .sum { margin: 8px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(0, 122, 255, .09); font-size: 15px; color: var(--sub); line-height: 1.5; }
+  .sum b { color: var(--text); font-weight: 700; }
+  .sum.bad, .sum.bad b { color: var(--red); background: rgba(255, 59, 48, .09); }
   .lbl { font-size: 13px; color: var(--sub); font-weight: 500; margin: 16px 4px 8px; }
   .preview { margin: 10px 4px 0; font-size: 14px; color: var(--sub); min-height: 21px; }
   .preview b { color: var(--text); font-weight: 600; }
@@ -177,7 +182,7 @@
 'use strict';
 // ------------------------------------------------------------------ מצב ושמירה מקומית
 var KEY = 'tazkorot-v1';
-var VERSION = '26.11.26-1633';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
+var VERSION = '30.11.26-0925';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
 var st = { items: {}, queue: [], v: 0, url: '' };
 try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) st = saved; } catch (e) {}
 var ui = { tab: 'open', q: '', online: null, busy: false, sheet: null };
@@ -394,62 +399,67 @@ function sheetEdit(id) {
   });
 }
 
+var ADD_KEYS = [['m10', '10 דקות'], ['m30', '30 דקות'], ['h1', 'שעה'], ['h3', '3 שעות'], ['eve', 'הערב 20:00'], ['tom', 'מחר 7:00'], ['tom14', 'מחר 14:00'], ['tom19', 'מחר 19:00'], ['wk', 'בעוד שבוע']];
+var ADD_REPS = [['', 'פעם אחת'], ['d', 'כל יום'], ['w', 'כל שבוע'], ['m', 'כל חודש']];
 function sheetAdd() {
   var h = '<div class="shead"><h2>תזכורת חדשה</h2><span class="sbtns"><button class="canceltop" id="noTop">ביטול</button><button class="savetop" id="okTop" disabled>שמור</button></span></div>' +
-    '<textarea id="nt" rows="3" placeholder="מה להזכיר? אפשר גם לכתוב מועד: מחר ב-9 להתקשר לספק" enterkeyhint="done"></textarea><div class="preview" id="pv"></div>' +
-    '<div class="lbl">תאריך ושעה</div><div class="picks">' +
+    '<textarea id="nt" rows="2" placeholder="מה להזכיר?" enterkeyhint="done"></textarea><div class="sum" id="pv"></div>' +
+    '<div class="lbl">מתי להזכיר?</div><div class="grid" id="gK">' +
+    ADD_KEYS.map(function (k) { return '<button data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="picks" style="margin-top:8px">' +
     '<label class="pick" id="dBox"><i>📅</i><b id="dTxt">תאריך</b><input type="date" id="dIn"></label>' +
     '<label class="pick" id="tBox"><i>🕒</i><b id="tTxt">שעה</b><input type="time" id="tIn"></label></div>' +
-    '<div class="lbl">מועד מהיר</div><div class="grid">' +
-    SNOOZE_KEYS.map(function (k) { return '<button data-k="' + k[0] + '">' + esc(k[1].replace(/‏/g, '')) + '</button>'; }).join('') + '</div>' +
-    '<button class="big b-blue" id="ok" disabled>שמור</button>' +
-    '<div class="hint">דוגמאות לכתיבה חופשית: "בעוד שעתיים לבדוק מייל" · "כל יום ראשון ב-8:30 ישיבת צוות" · "כל 3 ימים להשקות" · "כל 1 לחודש דוח הוצאות"</div>';
+    '<div class="lbl">לחזור על זה?</div><div class="grid four" id="gR">' +
+    ADD_REPS.map(function (k) { return '<button data-r="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+    '<button class="big b-blue" id="ok" disabled>שמור</button>';
   openSheet(h, function (s) {
-    var nt = $('nt'), dIn = $('dIn'), tIn = $('tIn'), key = null, man = null, pr = null;      // key: כפתור מהיר. man: מועד שנבחר בלוח השנה / בשעון
+    // key: כפתור מהיר. man: מועד מלוח השנה / השעון. rep: '' / d / w / m, או חזרה שזוהתה בטקסט
+    // כל עוד לא נגעת בכפתורים, מועד שכתבת בטקסט ממלא אותם. מרגע שבחרת, הבחירה שלך קובעת. הטקסט תמיד נשמר כמו שנכתב
+    var nt = $('nt'), dIn = $('dIn'), tIn = $('tIn'), key = 'h1', man = null, rep = '', tT = false, tR = false;
     var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
     var hm = function (d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
     var chosen = function () { return key ? quick(key, Date.now()) : man; };
+    var repOf = function (due) { var d = new Date(due); return rep === 'w' ? 'w:' + d.getDay() : rep === 'm' ? 'm:' + d.getDate() : rep; };
     dIn.min = ymd(new Date());
     var upd = function () {
-      var v = nt.value.trim(), now = Date.now(), ch = chosen();
-      pr = v ? parse(v, now) : null;
-      [].forEach.call(s.querySelectorAll('.grid button'), function (b) { b.classList.toggle('sel', b.dataset.k === key); });
-      if (ch) { var d = new Date(ch); dIn.value = ymd(d); tIn.value = hm(d); } else { dIn.value = ''; tIn.value = ''; }
-      var df = ch ? dayDiff(ch, now) : 0, dd = ch ? new Date(ch) : null;
-      $('dTxt').textContent = !ch ? 'תאריך' : df === 0 ? 'היום' : df === 1 ? 'מחר' : 'יום ' + DAY_SHORT[dd.getDay()] + ' ' + dd.getDate() + '.' + (dd.getMonth() + 1);
-      $('tTxt').textContent = ch ? hm(dd) : 'שעה';
-      $('dBox').classList.toggle('set', !!ch); $('tBox').classList.toggle('set', !!ch);
-      var late = !!man && !key && man <= now;
+      var v = nt.value.trim(), now = Date.now(), pr = v ? parse(v, now) : null;
+      if (!tT) { if (pr && pr.found) { man = pr.due; key = null; } else { key = 'h1'; man = null; } }
+      if (!tR) rep = pr && pr.repeat ? pr.repeat : '';
+      var ch = chosen(), d = new Date(ch), df = dayDiff(ch, now);
+      [].forEach.call(s.querySelectorAll('#gK button'), function (b) { b.classList.toggle('sel', b.dataset.k === key); });
+      [].forEach.call(s.querySelectorAll('#gR button'), function (b) { b.classList.toggle('sel', b.dataset.r === rep); });
+      dIn.value = ymd(d); tIn.value = hm(d);
+      $('dTxt').textContent = df === 0 ? 'היום' : df === 1 ? 'מחר' : 'יום ' + DAY_SHORT[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1);
+      $('tTxt').textContent = hm(d);
+      $('dBox').classList.toggle('set', !key); $('tBox').classList.toggle('set', !key);
+      var late = !key && ch <= now;
       $('ok').disabled = $('okTop').disabled = !v || late;
       $('pv').classList.toggle('bad', late);
-      if (late) return $('pv').innerHTML = 'המועד שבחרת כבר עבר. בחר מועד אחר.';
-      if (!v) return $('pv').innerHTML = ch ? '🗓 <b>' + fmt(ch) + '</b>' : '';
-      var due = ch || pr.due;
-      $('pv').innerHTML = '🗓 <b>' + fmt(due) + '</b>' + (pr.repeat ? ' · 🔁 <b>' + esc(fmtRepeat(pr.repeat)) + '</b>' : '') + (!pr.found && !ch ? ' (לא בחרת מועד: בעוד שעה)' : '') +
-        (ch && pr.found && !pr.repeat ? '<br>לפי המועד שבחרת. הטקסט נשמר כמו שכתבת' : '');
+      $('pv').innerHTML = late ? 'המועד שבחרת כבר עבר. בחר מועד אחר.' :
+        '🔔 תקפוץ: <b>' + fmt(ch) + '</b>' + (rep ? '<br>🔁 ואז שוב <b>' + esc(fmtRepeat(repOf(ch))) + '</b>' : '');
     };
-    var picked = function () {                       // נבחר תאריך או שעה. מה שלא נבחר מושלם לבד
-      var d = dIn.value, t = tIn.value, now = new Date();
-      if (!d && !t) { man = null; key = null; return upd(); }
-      if (!t) { var x = new Date(Math.ceil((now.getTime() + 3600000) / 300000) * 300000); t = d === ymd(now) ? hm(x) : '09:00'; }
-      if (!d) { var c = new Date(ymd(now) + 'T' + t); if (c.getTime() <= now.getTime()) c = addDays(c, 1); d = ymd(c); }
-      man = new Date(d + 'T' + t).getTime(); key = null; upd();
+    var picked = function () {                       // נבחר תאריך או שעה. החלק השני נשאר כמו שהיה
+      var cur = new Date(chosen()), d = dIn.value || ymd(cur), t = tIn.value || hm(cur);
+      man = new Date(d + 'T' + t).getTime(); key = null; tT = true; upd();
     };
     dIn.onchange = picked; tIn.onchange = picked;
     [dIn, tIn].forEach(function (i) { i.onclick = function () { try { if (i.showPicker) i.showPicker(); } catch (e) {} }; });
     nt.oninput = upd;
-    s.querySelector('.grid').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; key = key === b.dataset.k ? null : b.dataset.k; man = null; upd(); };
+    $('gK').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; key = b.dataset.k; man = null; tT = true; upd(); };
+    $('gR').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; rep = b.dataset.r; tR = true; upd(); };
     var go = function () {
       upd();
-      if (!pr || $('ok').disabled) return;
-      var ch = chosen(), plain = ch && !pr.repeat;       // בחרת מועד: הוא קובע, והטקסט נשמר כמו שכתבת
-      var text = plain ? nt.value.replace(/\s+/g, ' ').trim().replace(/[\s.,!?;:]+$/, '') : pr.text;
-      var it = act({ a: 'add', id: newId(), text: text || pr.text, due: ch || pr.due, repeat: plain ? '' : pr.repeat });
+      if ($('ok').disabled || go.done) return;
+      var ch = chosen(), text = nt.value.replace(/\s+/g, ' ').trim().replace(/[\s.,!?;:]+$/, '');
+      if (!text) return;
+      go.done = true;                                // לחיצה כפולה לא יוצרת שתי תזכורות
+      var it = act({ a: 'add', id: newId(), text: text, due: ch, repeat: repOf(ch) });
       closeSheet(); ui.tab = 'open'; [].forEach.call($('seg').children, function (c) { c.classList.toggle('on', c.dataset.tab === 'open'); }); render();
       toast('נקבע ל' + fmt(it.due) + ': ' + it.text, function () { act({ a: 'del', id: it.id }); });
     };
     $('ok').onclick = go; $('okTop').onclick = go; $('noTop').onclick = closeSheet;
-    nt.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    nt.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); nt.blur(); } };      // "סיום" במקלדת סוגר אותה, כדי לבחור מועד
+    upd();
     setTimeout(function () { nt.focus(); }, 60);
   });
 }
