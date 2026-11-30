@@ -182,7 +182,7 @@
 'use strict';
 // ------------------------------------------------------------------ מצב ושמירה מקומית
 var KEY = 'tazkorot-v1';
-var VERSION = '30.11.26-0925';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
+var VERSION = '30.11.26-1144';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
 var st = { items: {}, queue: [], v: 0, url: '' };
 try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) st = saved; } catch (e) {}
 var ui = { tab: 'open', q: '', online: null, busy: false, sheet: null };
@@ -206,13 +206,20 @@ function act(a, quiet) {
   return r;
 }
 
-function sync() {
-  if (!st.url || ui.busy) return;
-  ui.busy = true;
+// בקשה שנשארה תלויה (האייפון הרדים את האפליקציה באמצע) לא חוסמת את הסנכרון: אחרי stale אלפיות שנייה מבטלים אותה ומתחילים חדשה
+var syncN = 0, syncCtl = null;
+function sync(stale) {
+  if (!st.url) return;
+  if (ui.busy && Date.now() - ui.busyAt < (typeof stale === 'number' ? stale : 30000)) return;
+  if (syncCtl) { try { syncCtl.abort(); } catch (e) {} }
+  var n = ++syncN;
+  ui.busy = true; ui.busyAt = Date.now();
+  syncCtl = window.AbortController ? new AbortController() : null;
   var sent = st.queue.slice();
-  fetch(st.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ src: 'app', v: st.v, actions: sent }) })
+  fetch(st.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ src: 'app', v: st.v, actions: sent }), signal: syncCtl ? syncCtl.signal : undefined })
     .then(function (r) { return r.json(); })
     .then(function (resp) {
+      if (n !== syncN) return;
       if (resp.err) { ui.online = 'err'; return; }
       st.queue = st.queue.slice(sent.length);
       if (!resp.same) {
@@ -223,8 +230,8 @@ function sync() {
       }
       ui.online = true; save(); render();
     })
-    .catch(function () { ui.online = false; })
-    .then(function () { ui.busy = false; dot(); if (st.queue.length && ui.online === true) sync(); });
+    .catch(function () { if (n === syncN) ui.online = false; })
+    .then(function () { if (n !== syncN) return; ui.busy = false; dot(); if (st.queue.length && ui.online === true) sync(); });
 }
 function dot() { $('dot').className = 'dot ' + (!st.url ? '' : ui.online === true ? 'on' : ui.online === 'err' ? 'err' : ui.online === false ? 'off' : ''); }
 
@@ -555,7 +562,9 @@ function checkUpdate() {
 render();
 sync();
 setInterval(function () { if (!document.hidden) { sync(); if (!$('sheet').classList.contains('on')) render(); } }, 20000);
-document.addEventListener('visibilitychange', function () { if (!document.hidden) { render(); sync(); checkUpdate(); } });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { render(); sync(5000); checkUpdate(); } });
+window.addEventListener('pageshow', function () { sync(5000); });
+window.addEventListener('focus', function () { sync(5000); });
 checkUpdate();
 window.addEventListener('online', sync);
 (function () {
