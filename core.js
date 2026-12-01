@@ -38,11 +38,14 @@ function quick(key, now) {
     case 'tom10': return at(addDays(n, 1), 10).getTime();
     case 'tom14': return at(addDays(n, 1), 14).getTime();
     case 'tom19': return at(addDays(n, 1), 19).getTime();
+    case 'eve17': t = at(n, 17); return (t.getTime() <= now ? addDays(t, 1) : t).getTime();
+    case 'tom17': return at(addDays(n, 1), 17).getTime();
+    case 'tom1915': return at(addDays(n, 1), 19, 15).getTime();
     case 'sun9': return at(addDays(n, ((7 - n.getDay()) % 7) || 7), 9).getTime();
   }
   return now;
 }
-var SNOOZE_KEYS = [['m1', 'דקה'], ['m5', '‏5 דקות'], ['m10', '‏10 דקות'], ['m30', '‏30 דקות'], ['h1', 'שעה'], ['h3', '‏3 שעות'], ['eve', 'הערב 20:00'], ['tom', 'מחר 7:00'], ['tom10', 'מחר 10:00'], ['tom14', 'מחר 14:00'], ['tom19', 'מחר 19:00'], ['wk', 'בעוד שבוע']];
+var SNOOZE_KEYS = [['m1', 'דקה'], ['m5', '‏5 דקות'], ['m30', '‏30 דקות'], ['h1', 'שעה'], ['eve17', 'הערב 17:00'], ['eve', 'הערב 20:00'], ['tom', 'מחר 7:00'], ['tom10', 'מחר 10:00'], ['tom14', 'מחר 14:00'], ['tom17', 'מחר 17:00'], ['tom1915', 'מחר 19:15']];
 var CAL_KEYS = [['c1', 'בעוד שעה'], ['t16', '‏16:00'], ['tom9', 'מחר 9:00'], ['tom14', 'מחר 14:00'], ['sun9', "יום א' 9:00"]];
 
 function nextOcc(anchor, repeat, after) {
