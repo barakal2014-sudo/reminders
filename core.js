@@ -246,6 +246,7 @@ function applyAction(db, a) {
     if (it.status !== 'open') return null;
     if (it.repeat) {
       if (a.occ && a.occ !== it.anchor) return null;      // "בוצע" שייך לפעם מסוימת. אם היא כבר טופלה (ממכשיר אחר, או ממסך לא מעודכן), לא מדלגים על הפעם הבאה
+      if (it.anchor - ts > 12 * 3600000) return null;      // רשת ביטחון: אי אפשר לסמן "בוצע" על פעם שרחוקה יותר מ-12 שעות, כדי שאף פעם לא תדולג
       var hid = it.id + '-' + ts.toString(36), h = {};
       if (db[hid]) return null;                            // אותה פעולה הגיעה פעמיים (נשלחה שוב כי התשובה לא חזרה)
       for (var k in it) if (k.charAt(0) !== '_') h[k] = it[k];

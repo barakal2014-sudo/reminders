@@ -322,7 +322,10 @@ function doAct(id, a, extra) {
   var it = st.items[id]; if (!it) return;
   var text = it.text, args = { a: a, id: id };
   for (var k in extra || {}) args[k] = extra[k];
-  if (!act(args)) return render();
+  if (!act(args)) {
+    if (a === 'done' && it.repeat && it.status === 'open') toast('לא סומן: הפעם הבאה רק ב' + fmt(it.due));
+    return render();
+  }
   it = st.items[id];
   var msg = a === 'done' ? 'בוצע' : a === 'mail' ? 'נשלח למייל' : a === 'cal' ? 'נקבע ביומן ל' + fmt(args.start) :
     a === 'snooze' ? 'נדחה ל' + fmt(it.due) : a === 'restore' ? 'הוחזר, יקפוץ ' + fmt(it.due) : a === 'del' ? 'נמחק' : a === 'purge' ? 'נמחק מההיסטוריה' : 'עודכן';
