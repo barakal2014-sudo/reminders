@@ -245,7 +245,9 @@ function applyAction(db, a) {
   if (a.a === 'done') {
     if (it.status !== 'open') return null;
     if (it.repeat) {
+      if (a.occ && a.occ !== it.anchor) return null;      // "בוצע" שייך לפעם מסוימת. אם היא כבר טופלה (ממכשיר אחר, או ממסך לא מעודכן), לא מדלגים על הפעם הבאה
       var hid = it.id + '-' + ts.toString(36), h = {};
+      if (db[hid]) return null;                            // אותה פעולה הגיעה פעמיים (נשלחה שוב כי התשובה לא חזרה)
       for (var k in it) if (k.charAt(0) !== '_') h[k] = it[k];
       h.id = hid; h.repeat = ''; h.status = a.a; h.closedAt = ts; h.updated = ts; h.prev = ''; h.tg = 0; h._d = true;
       db[hid] = h; prev.hist = hid;
