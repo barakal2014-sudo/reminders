@@ -259,6 +259,10 @@ function applyAction(db, a) {
     it.due = a.due;
   } else if (a.a === 'restore') {
     it.status = 'open'; it.due = a.due; it.anchor = a.due; it.closedAt = 0;
+  } else if (a.a === 'skip') {                     // מחיקת הפעם הבאה בלבד בתזכורת מחזורית: הסדרה ממשיכה
+    if (it.status !== 'open' || !it.repeat) return null;
+    if (a.occ && a.occ !== it.anchor) return null;
+    it.anchor = nextOcc(it.anchor, it.repeat, Math.max(ts, it.anchor)); it.due = it.anchor;
   } else if (a.a === 'del') {
     it.status = 'deleted'; it.closedAt = ts;
   } else if (a.a === 'purge') {                    // מחיקה מההיסטוריה

@@ -182,7 +182,7 @@
 'use strict';
 // ------------------------------------------------------------------ מצב ושמירה מקומית
 var KEY = 'tazkorot-v1';
-var VERSION = '02.12.26-1818';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
+var VERSION = '07.12.26-0821';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
 var st = { items: {}, queue: [], v: 0, url: '' };
 try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) st = saved; } catch (e) {}
 var ui = { tab: 'open', q: '', online: null, busy: false, sheet: null };
@@ -200,7 +200,7 @@ function newId() { return Date.now().toString(36) + Math.floor(Math.random() * 1
 function act(a, quiet) {
   a.ts = a.ts || Date.now();
   var cur = st.items[a.id];
-  if (a.a === 'done' && cur && cur.repeat && !a.occ) a.occ = cur.anchor;      // על איזו פעם לחצת
+  if ((a.a === 'done' || a.a === 'skip') && cur && cur.repeat && !a.occ) a.occ = cur.anchor;      // על איזו פעם לחצת
   var r = applyAction(st.items, a);
   if (!r) return null;
   st.queue.push(a); save();
@@ -328,7 +328,7 @@ function doAct(id, a, extra) {
   }
   it = st.items[id];
   var msg = a === 'done' ? 'בוצע' : a === 'mail' ? 'נשלח למייל' : a === 'cal' ? 'נקבע ביומן ל' + fmt(args.start) :
-    a === 'snooze' ? 'נדחה ל' + fmt(it.due) : a === 'restore' ? 'הוחזר, יקפוץ ' + fmt(it.due) : a === 'del' ? 'נמחק' : a === 'purge' ? 'נמחק מההיסטוריה' : 'עודכן';
+    a === 'snooze' ? 'נדחה ל' + fmt(it.due) : a === 'restore' ? 'הוחזר, יקפוץ ' + fmt(it.due) : a === 'del' ? 'נמחק' : a === 'skip' ? 'הפעם הבאה נמחקה · הבאה אחריה: ' + fmt(it.due) : a === 'purge' ? 'נמחק מההיסטוריה' : 'עודכן';
   if (it.repeat && it.status === 'open' && a === 'done') msg += ' · הבא: ' + fmt(it.due);
   toast(msg + ': ' + text, a === 'purge' || a === 'edit' || a === 'mail' || a === 'cal' ? null : function () { act({ a: 'undo', id: id }); });
 }
@@ -371,7 +371,25 @@ function sheetItem(id) {
       var a = b.dataset.a;
       if (a === 'snooze' || a === 'cal' || a === 'restore') return sheetTime(id, a);
       if (a === 'edit') return sheetEdit(id);
+      if (a === 'del' || a === 'purge') return sheetDelete(id);
       closeSheet(); doAct(id, a);
+    };
+  });
+}
+
+// מחיקה: תמיד שואלים. בתזכורת מחזורית: רק הפעם הבאה, או כל הסדרה
+function sheetDelete(id) {
+  var it = st.items[id]; if (!it) return;
+  var open = it.status === 'open', rep = open && it.repeat;
+  var h = '<h2>' + (rep ? 'מה למחוק?' : open ? 'למחוק את התזכורת?' : 'למחוק מההיסטוריה?') + '</h2><div class="subt">' + esc(it.text) +
+    (rep ? '<br>🔁 תזכורת מחזורית: ' + esc(fmtRepeat(it.repeat)) : '') + '</div>' +
+    (rep ? '<button class="big b-pri" data-a="skip">רק את הפעם הבאה (' + esc(fmt(it.due)) + ')</button><button class="big b-red" data-a="del">את כל הסדרה</button>'
+         : '<button class="big b-red" data-a="' + (open ? 'del' : 'purge') + '">כן, למחוק</button>') +
+    '<button class="big b-sec" data-a="">ביטול</button>';
+  openSheet('<div id="delBox">' + h + '</div>', function () {
+    $('delBox').onclick = function (e) {
+      var b = e.target.closest('button[data-a]'); if (!b) return;
+      closeSheet(); if (b.dataset.a) doAct(id, b.dataset.a);
     };
   });
 }
