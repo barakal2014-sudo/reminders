@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הגיע זמן לעוף – קריקטורה</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b0618; overflow: hidden; font-family: "Arial Hebrew", "Heebo", Arial, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+
+  .stage {
+    position: relative; height: 100vh; aspect-ratio: 9 / 16; max-width: 100vw;
+    overflow: hidden; container-type: size;
+    background: #1a0b3d;
+  }
+  .bg { position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 110%, #ff3fa4 0%, #6a1bd1 38%, #1a0b3d 75%);
+    animation: hue 4s linear infinite; }
+  @keyframes hue { to { filter: hue-rotate(360deg); } }
+
+  /* spotlights */
+  .beam { position: absolute; top: -10%; width: 26%; height: 120%; transform-origin: 50% 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,.35), rgba(255,255,255,0) 80%);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); mix-blend-mode: screen; }
+  .beam.a { left: 5%;  animation: sweep 1.6s ease-in-out infinite alternate; }
+  .beam.b { left: 37%; animation: sweep 2.1s ease-in-out infinite alternate-reverse; }
+  .beam.c { left: 69%; animation: sweep 1.3s ease-in-out infinite alternate; }
+  @keyframes sweep { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+
+  /* disco ball */
+  .ball { position: absolute; top: 3%; left: 50%; width: 16cqw; height: 16cqw; margin-left: -8cqw; border-radius: 50%;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 2px, transparent 2px 10%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 2px, transparent 2px 10%),
+      radial-gradient(circle at 32% 28%, #fff, #b9c4d6 45%, #5a6478);
+    box-shadow: 0 0 6cqw rgba(255,255,255,.6);
+    animation: spin 3s linear infinite; }
+  .ball::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 10cqh; background: #999; }
+  @keyframes spin { to { background-position: 0 0, 16cqw 0, 0 0; } }
+
+  /* floor */
+  .floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 22%;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 2px, transparent 2px 9%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.18) 0 2px, transparent 2px 25%),
+      linear-gradient(#2a0f55, #0d0424);
+    transform: perspective(60cqh) rotateX(55deg); transform-origin: 50% 100%; }
+
+  .tag { position: absolute; top: 2%; right: 4%; font-size: 3.2cqw; color: #fff; opacity: .75;
+    background: rgba(0,0,0,.4); padding: .4em .9em; border-radius: 99px; z-index: 9; }
+
+  /* dancer */
+  .flyer { position: absolute; left: 50%; bottom: 13%; width: 62%; margin-left: -31%; transform-origin: 50% 100%; z-index: 3; }
+  .flyer svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .shadow { position: absolute; left: 50%; bottom: 12%; width: 40%; height: 3%; margin-left: -20%; border-radius: 50%;
+    background: rgba(0,0,0,.45); filter: blur(6px); animation: shadow .4s ease-in-out infinite alternate; z-index: 2; }
+  @keyframes shadow { to { transform: scaleX(.8); opacity: .6; } }
+
+  #dancer   { animation: bounce .4s ease-in-out infinite alternate; transform-origin: 200px 590px; }
+  #hips     { animation: sway .8s ease-in-out infinite alternate; transform-origin: 200px 400px; }
+  #armL     { animation: armL .4s ease-in-out infinite alternate; transform-origin: 135px 270px; }
+  #armR     { animation: armR .4s ease-in-out infinite alternate; transform-origin: 265px 270px; }
+  #legL     { animation: legL .4s ease-in-out infinite alternate; transform-origin: 175px 420px; }
+  #legR     { animation: legR .4s ease-in-out infinite alternate; transform-origin: 225px 420px; }
+  #head     { animation: head .8s ease-in-out infinite alternate; transform-origin: 200px 240px; }
+  #tie      { animation: tie .4s ease-in-out infinite alternate; transform-origin: 200px 262px; }
+  @keyframes bounce { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-26px) scaleY(1.03); } }
+  @keyframes sway   { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  @keyframes armL   { from { transform: rotate(150deg); } to { transform: rotate(95deg); } }
+  @keyframes armR   { from { transform: rotate(-95deg); } to { transform: rotate(-150deg); } }
+  @keyframes legL   { from { transform: rotate(18deg); } to { transform: rotate(-8deg); } }
+  @keyframes legR   { from { transform: rotate(8deg); } to { transform: rotate(-18deg); } }
+  @keyframes head   { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+  @keyframes tie    { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+
+  /* launch */
+  .stage.launch .flyer { animation: fly 1.5s cubic-bezier(.5,0,.9,.4) forwards; }
+  .stage.launch .shadow { animation: fadeout .5s forwards; }
+  @keyframes fly {
+    0%   { transform: translate(0,0) scale(1,1) rotate(0); }
+    18%  { transform: translate(0,0) scale(1.25,.6) rotate(0); }
+    30%  { transform: translate(0,-8%) scale(.85,1.25) rotate(0); }
+    100% { transform: translate(-140%,-330%) scale(.35) rotate(-900deg); }
+  }
+  @keyframes fadeout { to { opacity: 0; transform: scale(.2); } }
+
+  .puff { position: absolute; bottom: 14%; left: 50%; width: 14cqw; height: 14cqw; margin-left: -7cqw; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff, #ddd 60%, rgba(200,200,200,0) 72%); opacity: 0; z-index: 2; }
+  .stage.launch .puff { animation: puff 1.2s ease-out forwards; }
+  @keyframes puff {
+    0%, 20% { opacity: 0; transform: translate(0,0) scale(.3); }
+    30% { opacity: .95; }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.4); }
+  }
+
+  .whoosh { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 20cqw; font-weight: 900; color: #fff; -webkit-text-stroke: .6cqw #ff2e7e; paint-order: stroke fill;
+    opacity: 0; transform: scale(.2) rotate(-8deg); z-index: 5; text-shadow: 0 1cqw 0 rgba(0,0,0,.35); }
+  .stage.bye .whoosh { animation: pop .5s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes pop { to { opacity: 1; transform: scale(1) rotate(-8deg); } }
+
+  /* lyrics */
+  .lyrics { position: absolute; left: 4%; right: 4%; bottom: 2.5%; text-align: center; z-index: 6;
+    font-size: 7.6cqw; font-weight: 900; line-height: 1.25; }
+  .lyrics span { display: inline-block; margin: 0 .12em; color: rgba(255,255,255,.35);
+    -webkit-text-stroke: .35cqw rgba(0,0,0,.55); paint-order: stroke fill; transition: color .12s; }
+  .lyrics span.on { color: #ffe93b; animation: word .35s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes word { from { transform: scale(1.7) rotate(-6deg); } to { transform: scale(1); } }
+
+  .stage.shake { animation: shake .08s linear 6; }
+  @keyframes shake { 50% { translate: 1.2cqw -.8cqw; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="beam a"></div><div class="beam b"></div><div class="beam c"></div>
+  <div class="ball"></div>
+  <div class="floor"></div>
+  <div class="tag">קריקטורה 🎨 סאטירה</div>
+
+  <div class="shadow"></div>
+  <div class="puff" style="--dx:-90%;--dy:-30%"></div>
+  <div class="puff" style="--dx:90%;--dy:-20%"></div>
+  <div class="puff" style="--dx:-30%;--dy:-90%"></div>
+  <div class="puff" style="--dx:40%;--dy:-70%"></div>
+  <div class="puff" style="--dx:0%;--dy:10%"></div>
+
+  <div class="flyer">
+    <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+      <g id="dancer">
+        <!-- legs -->
+        <g id="legL">
+          <rect x="155" y="410" width="42" height="150" rx="16" fill="#16233f"/>
+          <ellipse cx="166" cy="568" rx="38" ry="16" fill="#111"/>
+        </g>
+        <g id="legR">
+          <rect x="203" y="410" width="42" height="150" rx="16" fill="#16233f"/>
+          <ellipse cx="234" cy="568" rx="38" ry="16" fill="#111"/>
+        </g>
+
+        <g id="hips">
+          <!-- arms (drawn pointing down, rotated up by animation) -->
+          <g id="armL">
+            <rect x="113" y="262" width="40" height="130" rx="18" fill="#1d2f55"/>
+            <rect x="117" y="380" width="32" height="14" fill="#fff"/>
+            <circle cx="133" cy="410" r="22" fill="#f2c9a5"/>
+          </g>
+          <g id="armR">
+            <rect x="247" y="262" width="40" height="130" rx="18" fill="#1d2f55"/>
+            <rect x="251" y="380" width="32" height="14" fill="#fff"/>
+            <circle cx="267" cy="410" r="22" fill="#f2c9a5"/>
+          </g>
+
+          <!-- torso -->
+          <path d="M120 270 Q200 235 280 270 L292 430 Q200 455 108 430 Z" fill="#1d2f55"/>
+          <path d="M172 252 L200 330 L228 252 Z" fill="#fff"/>
+          <path d="M172 252 L200 330 L150 300 Z" fill="#16233f"/>
+          <path d="M228 252 L200 330 L250 300 Z" fill="#16233f"/>
+          <g id="tie">
+            <path d="M190 262 L210 262 L216 280 L200 380 L184 280 Z" fill="#2f7fe6"/>
+            <path d="M188 258 L212 258 L208 276 L192 276 Z" fill="#1f5fb8"/>
+          </g>
+          <!-- little flag pin -->
+          <rect x="238" y="300" width="18" height="12" fill="#fff" stroke="#2f7fe6" stroke-width="2"/>
+
+          <!-- head -->
+          <g id="head">
+            <rect x="182" y="222" width="36" height="34" fill="#e3b48e"/>
+            <ellipse cx="108" cy="150" rx="16" ry="26" fill="#e9bd98"/>
+            <ellipse cx="292" cy="150" rx="16" ry="26" fill="#e9bd98"/>
+            <ellipse cx="200" cy="140" rx="96" ry="106" fill="#f2c9a5"/>
+            <!-- jowls -->
+            <ellipse cx="140" cy="195" rx="34" ry="30" fill="#f2c9a5"/>
+            <ellipse cx="260" cy="195" rx="34" ry="30" fill="#f2c9a5"/>
+            <!-- silver comb-over -->
+            <path d="M104 120 Q96 40 190 30 Q300 22 300 118 Q286 74 232 66 Q160 58 128 96 Q112 112 104 120 Z" fill="#d9dde3"/>
+            <path d="M128 96 Q180 50 262 70" fill="none" stroke="#b7bcc6" stroke-width="5" stroke-linecap="round"/>
+            <path d="M140 78 Q190 42 270 60" fill="none" stroke="#b7bcc6" stroke-width="4" stroke-linecap="round"/>
+            <!-- brows -->
+            <path d="M136 118 Q160 100 186 116" fill="none" stroke="#5b5f68" stroke-width="10" stroke-linecap="round"/>
+            <path d="M214 116 Q240 100 264 118" fill="none" stroke="#5b5f68" stroke-width="10" stroke-linecap="round"/>
+            <!-- eyes -->
+            <ellipse cx="162" cy="140" rx="17" ry="13" fill="#fff"/>
+            <ellipse cx="238" cy="140" rx="17" ry="13" fill="#fff"/>
+            <circle cx="165" cy="141" r="7" fill="#2a2a2a"/>
+            <circle cx="241" cy="141" r="7" fill="#2a2a2a"/>
+            <path d="M146 158 Q162 166 178 158 M222 158 Q238 166 254 158" fill="none" stroke="#d9a781" stroke-width="4" stroke-linecap="round"/>
+            <!-- nose -->
+            <path d="M200 138 Q182 180 192 188 Q200 194 212 188 Q220 180 200 138 Z" fill="#e3b08a"/>
+            <!-- singing mouth -->
+            <ellipse cx="200" cy="215" rx="34" ry="20" fill="#5a1220">
+              <animate attributeName="ry" values="8;24;12;26;8" dur="0.8s" repeatCount="indefinite"/>
+            </ellipse>
+            <path d="M172 208 Q200 198 228 208 L224 213 Q200 206 176 213 Z" fill="#fff"/>
+            <!-- cheeks -->
+            <circle cx="132" cy="185" r="14" fill="#f59c8c" opacity=".55"/>
+            <circle cx="268" cy="185" r="14" fill="#f59c8c" opacity=".55"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="whoosh">ביי! 🛫</div>
+
+  <div class="lyrics" id="lyrics">
+    <span>ונרקוד</span><span>בטירוף</span><br>
+    <span>כי</span><span>הגיע</span><span>זמן</span><span>לעוף</span>
+  </div>
+</div>
+
+<script>
+  // Timeline (seconds). Tweak WORDS to match the song when recording.
+  const WORDS  = [0.8, 1.6, 2.6, 3.0, 3.6, 4.2];
+  const LAUNCH = 5.0, BYE = 5.9, RESTART = 8.5;
+
+  const stage = document.getElementById('stage');
+  const spans = [...document.querySelectorAll('#lyrics span')];
+  let timers = [];
+
+  function run() {
+    timers.forEach(clearTimeout); timers = [];
+    stage.classList.remove('launch', 'bye', 'shake');
+    spans.forEach(s => s.classList.remove('on'));
+    void stage.offsetWidth; // restart CSS animations
+    WORDS.forEach((t, i) => timers.push(setTimeout(() => spans[i].classList.add('on'), t * 1000)));
+    timers.push(setTimeout(() => stage.classList.add('launch', 'shake'), LAUNCH * 1000));
+    timers.push(setTimeout(() => stage.classList.add('bye'), BYE * 1000));
+    timers.push(setTimeout(run, RESTART * 1000));
+  }
+  stage.addEventListener('click', run); // click = restart from the top
+  run();
+</script>
+</body>
+</html>
