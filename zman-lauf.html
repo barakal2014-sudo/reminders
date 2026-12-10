@@ -110,6 +110,14 @@
 
   .stage.shake { animation: shake .08s linear 6; }
   @keyframes shake { 50% { translate: 1.2cqw -.8cqw; } }
+
+  .panel { position: fixed; top: 10px; left: 10px; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    max-width: min(330px, 92vw); padding: 8px; border-radius: 12px; background: rgba(0,0,0,.72); color: #fff; font-size: 13px; direction: rtl; }
+  .panel.hidden { display: none; }
+  .panel .btn { cursor: pointer; border: 0; border-radius: 8px; padding: 6px 10px; background: #ffe93b; color: #111; font: inherit; font-weight: 700; }
+  .panel audio { width: 100%; height: 32px; }
+  #hint { width: 100%; line-height: 1.4; opacity: .9; }
+  .stage.syncing { outline: 4px dashed #ffe93b; outline-offset: -4px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -211,27 +219,85 @@
   </div>
 </div>
 
+<div class="panel" id="panel">
+  <label class="btn">🎵 טען שיר<input type="file" accept="audio/*" id="file" hidden></label>
+  <button class="btn" id="syncBtn">🎯 סנכרון</button>
+  <button class="btn" id="resetBtn">↺ איפוס</button>
+  <audio id="audio" controls hidden></audio>
+  <div id="hint">H – הסתר/הצג לוח · לחיצה על הבמה – מההתחלה</div>
+</div>
+
 <script>
-  // Timeline (seconds). Tweak WORDS to match the song when recording.
-  const WORDS  = [0.8, 1.6, 2.6, 3.0, 3.6, 4.2];
-  const LAUNCH = 5.0, BYE = 5.9, RESTART = 8.5;
+  // Word timings in seconds from the start of the loop; "start" is the position in the loaded song.
+  const DEFAULT = { words: [0.8, 1.6, 2.6, 3.0, 3.6, 4.2], start: 0 };
+  const LEAD = 0.8; // dance time before the first word
+  const KEY = 'zman-lauf-sync';
 
   const stage = document.getElementById('stage');
   const spans = [...document.querySelectorAll('#lyrics span')];
-  let timers = [];
+  const audio = document.getElementById('audio');
+  const hint  = document.getElementById('hint');
+  const panel = document.getElementById('panel');
+  let cfg = DEFAULT, timers = [], syncing = false, taps = [], hasAudio = false;
+  try { cfg = JSON.parse(localStorage.getItem(KEY)) || DEFAULT; } catch (e) {}
 
-  function run() {
+  function reset() {
     timers.forEach(clearTimeout); timers = [];
     stage.classList.remove('launch', 'bye', 'shake');
     spans.forEach(s => s.classList.remove('on'));
     void stage.offsetWidth; // restart CSS animations
-    WORDS.forEach((t, i) => timers.push(setTimeout(() => spans[i].classList.add('on'), t * 1000)));
-    timers.push(setTimeout(() => stage.classList.add('launch', 'shake'), LAUNCH * 1000));
-    timers.push(setTimeout(() => stage.classList.add('bye'), BYE * 1000));
-    timers.push(setTimeout(run, RESTART * 1000));
   }
-  stage.addEventListener('click', run); // click = restart from the top
+
+  function run() {
+    reset();
+    const W = cfg.words, launch = W[W.length - 1] + 0.8;
+    if (hasAudio) { audio.currentTime = cfg.start; audio.play().catch(() => {}); }
+    W.forEach((t, i) => timers.push(setTimeout(() => spans[i].classList.add('on'), t * 1000)));
+    timers.push(setTimeout(() => stage.classList.add('launch', 'shake'), launch * 1000));
+    timers.push(setTimeout(() => stage.classList.add('bye'), (launch + 0.9) * 1000));
+    timers.push(setTimeout(run, (launch + 3.5) * 1000));
+  }
+
+  function startSync() {
+    reset(); syncing = true; taps = [];
+    stage.classList.add('syncing');
+    hint.textContent = hasAudio
+      ? 'נגן את השיר מקצת לפני המשפט, ולחץ רווח (או הקש על הבמה) בדיוק על כל מילה – 6 הקשות'
+      : 'שים את השיר ברקע ולחץ רווח (או הקש על הבמה) בדיוק על כל מילה – 6 הקשות';
+  }
+
+  function tap() {
+    const t = hasAudio ? audio.currentTime : performance.now() / 1000;
+    spans[taps.length].classList.add('on');
+    taps.push(t);
+    if (taps.length < spans.length) return;
+    const start = Math.max(0, taps[0] - LEAD);
+    cfg = { words: taps.map(x => +(x - start).toFixed(2)), start: hasAudio ? +start.toFixed(2) : 0 };
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+    syncing = false; stage.classList.remove('syncing');
+    hint.textContent = 'נשמר ✔  ' + cfg.words.join(' · ') + (hasAudio ? '  (התחלה בשיר: ' + cfg.start + ' שנ׳)' : '');
+    run();
+  }
+
+  document.getElementById('file').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    audio.src = URL.createObjectURL(f); audio.hidden = false; hasAudio = true;
+    cfg = { ...cfg, start: 0 };
+    startSync();
+  });
+  document.getElementById('syncBtn').addEventListener('click', startSync);
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    cfg = DEFAULT; try { localStorage.removeItem(KEY); } catch (e) {}
+    syncing = false; stage.classList.remove('syncing'); hint.textContent = 'אופס לברירת המחדל'; run();
+  });
+  stage.addEventListener('click', () => syncing ? tap() : run());
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && syncing) { e.preventDefault(); tap(); }
+    else if (e.code === 'KeyH') panel.classList.toggle('hidden');
+  });
+  document.querySelectorAll('.panel button').forEach(b => b.addEventListener('keydown', e => e.preventDefault()));
   run();
 </script>
+
 </body>
 </html>
