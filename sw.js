@@ -1,5 +1,5 @@
 // Service worker: keeps the app shell available offline, and shows reminder notifications.
-var CACHE = 'tazkorot-shell-v2', CFG = 'tazkorot-cfg';
+var CACHE = 'tazkorot-shell-v3', CFG = 'tazkorot-cfg';
 var SHELL = ['./', 'index.html', 'core.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -34,15 +34,26 @@ self.addEventListener('push', function (e) {
     })
     .catch(function () { return {}; })
     .then(function (j) {
-      var items = j.items || [], shows = [];
-      var show = function (title, body, tag, id) {
-        return self.registration.showNotification(title, { body: body, tag: tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { id: id || '' } });
-      };
-      if (j.msg) shows.push(show('תזכורות', j.msg, 'msg'));
-      items.forEach(function (x) { shows.push(show('🔔 ' + x.text, 'לחץ כדי לסמן כבוצע או לדחות', x.id, x.id)); });
-      if (!shows.length) shows.push(show('🔔 תזכורת', 'יש תזכורת שהגיע זמנה. לחץ לפתיחה', 'generic'));
-      try { if (self.navigator.setAppBadge && j.count !== undefined) { if (j.count) self.navigator.setAppBadge(j.count); else self.navigator.clearAppBadge(); } } catch (err) {}
-      return Promise.all(shows);
+      var reg = self.registration;
+      return (reg.getNotifications ? reg.getNotifications().catch(function () { return []; }) : Promise.resolve([])).then(function (old) {
+        var items = j.items || [], shows = [], stamp = Date.now();
+        var show = function (title, body, tag, id) {
+          return reg.showNotification(title, { body: body, tag: tag, icon: 'icon-192.png', badge: 'icon-192.png', data: { id: id || '' } });
+        };
+        if (j.msg) shows.push(show('תזכורות', j.msg, 'msg'));
+        items.forEach(function (x) {
+          if (!x.urgent) return shows.push(show('🔔 ' + x.text, 'לחץ כדי לסמן כבוצע או לדחות', x.id, x.id));
+          // Urgent: every push must ring again. A reused tag replaces the old notification silently (and iOS has no renotify),
+          // so the earlier notifications of this reminder are closed and the new one gets a tag of its own.
+          old.forEach(function (n) { if (n.data && n.data.id === x.id) n.close(); });
+          shows.push(show('🚨 דחוף: ' + x.text, 'מצלצל כל 5 דקות עד "בוצע" או "נודניק". לחץ לפתיחה', x.id + '-' + stamp, x.id));
+        });
+        if (!shows.length) shows.push(show('🔔 תזכורת', 'יש תזכורת שהגיע זמנה. לחץ לפתיחה', 'generic'));
+        try { if (self.navigator.setAppBadge && j.count !== undefined) { if (j.count) self.navigator.setAppBadge(j.count); else self.navigator.clearAppBadge(); } } catch (err) {}
+        // An open app syncs right away, so the urgent screen appears without waiting for its next poll.
+        shows.push(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) { cs.forEach(function (c) { c.postMessage({ ring: 1 }); }); }).catch(function () {}));
+        return Promise.all(shows);
+      });
     }));
 });
 

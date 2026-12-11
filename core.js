@@ -3,8 +3,12 @@ var DAY_START = 7, DAY_END = 23;          // שעות פעילות
 var CAL_MINUTES = 30;                     // משך אירוע ביומן
 var DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 var DAY_SHORT = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
-var COLS = ['id', 'text', 'due', 'anchor', 'status', 'repeat', 'created', 'updated', 'closedAt', 'prev', 'tg', 'notified'];
-var NUMS = ['due', 'anchor', 'created', 'updated', 'closedAt', 'tg', 'notified'];
+var COLS = ['id', 'text', 'due', 'anchor', 'status', 'repeat', 'created', 'updated', 'closedAt', 'prev', 'tg', 'notified', 'urgent'];
+var NUMS = ['due', 'anchor', 'created', 'updated', 'closedAt', 'tg', 'notified', 'urgent'];
+// תזכורת דחופה (urgent = 1): מצלצלת שוב כל URG_MIN דקות עד "בוצע" / דחייה / מחיקה. בין URG_TO ל-URG_FROM לא מצלצלת.
+var URG_MIN = 5, URG_FROM = 7, URG_TO = 22;
+function urgFlag(v) { return v === true || Number(v) === 1 ? 1 : 0; }
+function urgQuiet(ms) { var h = new Date(ms).getHours(); return h >= URG_TO || h < URG_FROM; }
 
 // ---------------------------------------------------------------- זמן
 function at(d, h, m) { var x = new Date(d); x.setHours(h, m || 0, 0, 0); return x; }
@@ -224,7 +228,7 @@ function applyAction(db, a) {
   var ts = a.ts || Date.now(), it;
   if (a.a === 'add') {
     if (db[a.id]) return null;
-    it = { id: a.id, text: a.text, due: a.due, anchor: a.due, status: 'open', repeat: a.repeat || '', created: ts, updated: ts, closedAt: 0, prev: '', tg: 0, notified: 0, _d: true };
+    it = { id: a.id, text: a.text, due: a.due, anchor: a.due, status: 'open', repeat: a.repeat || '', created: ts, updated: ts, closedAt: 0, prev: '', tg: 0, notified: 0, urgent: urgFlag(a.urgent), _d: true };
     db[a.id] = it; return it;
   }
   it = db[a.id];
@@ -236,7 +240,11 @@ function applyAction(db, a) {
     it.due = p.due; it.anchor = p.anchor; it.status = p.status; it.closedAt = p.closedAt;
     it.prev = ''; it.updated = ts; it._d = true; return it;
   }
-  if (a.a === 'edit') { it.text = a.text; it.updated = ts; it._d = true; return it; }
+  if (a.a === 'edit') {                            // טקסט ו/או דחיפות: מה שלא נשלח לא משתנה (לקוח ישן שולח רק טקסט)
+    if (a.text !== undefined && a.text !== null) it.text = a.text;
+    if (a.urgent !== undefined && a.urgent !== null) it.urgent = urgFlag(a.urgent);
+    it.updated = ts; it._d = true; return it;
+  }
   if (a.a === 'mail' || a.a === 'cal') {           // מייל / יומן: התזכורת נשארת פתוחה. רק "בוצע" מעביר להיסטוריה
     if (it.status !== 'open') return null;
     it.updated = ts; it._d = true; return it;
