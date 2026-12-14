@@ -158,6 +158,7 @@ ul.ings,ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:
 .step[aria-pressed="true"]{opacity:.45}
 .step[aria-pressed="true"] .n{color:var(--muted)}
 .tip{margin-top:22px;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:14px 16px}
+.tip ul{margin:4px 0 0;padding:0 18px 0 0;display:flex;flex-direction:column;gap:4px}
 .tip b{font-family:var(--display);font-size:28px;line-height:1;display:block;margin-bottom:2px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .btn{height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--ink);font-weight:700;background:var(--surface)}
@@ -219,6 +220,41 @@ const RECIPES = [
       "מטגנים את הצד השני עוד כחצי דקה עד דקה."
     ],
     tip:"הבלילה צריכה להיות סמיכה אבל עדיין להישפך מהכף. אם היא סמיכה מדי, מוסיפים כף חלב בכל פעם. מקפידים על אש בינונית נמוכה, אחרת הפנקייקים משחימים לפני שנוצרות בועות."
+  }
+  ,{
+    id:"chicken-noodle-soup", name:"מרק עוף עם אטריות ואפונה לרומי", emoji:"🍲", hue:95, cat:"מרקים",
+    desc:"מרק עוף עדין עם אטריות דקות, גזר ואפונה. 10 דקות הכנה וכשעה ורבע בישול.", time:85, serves:4, level:"קל",
+    tags:["רומי","ילדים","עוף","מרק","אטריות","בשרי"],
+    ings:[
+      {q:3,u:"",n:"שוקיים של עוף"},
+      {q:1.25,u:"ליטר",n:"מים"},
+      {q:1,u:"כוס מלאה",n:"אטריות דקות"},
+      {q:0.5,u:"כוס",n:"אפונה קפואה"},
+      {q:1,u:"",n:"גזר מגורד"},
+      {q:1,u:"",n:"בצל קטן קצוץ דק"},
+      {q:1,u:"שן",n:"שום כתושה"},
+      {q:1,u:"כף",n:"שמן זית"},
+      {q:0.5,u:"כפית",n:"אבקת מרק עוף"},
+      {q:null,u:"",n:"קורט פלפל שחור"}
+    ],
+    steps:[
+      "מחממים שמן זית בסיר ומטגנים את הבצל במשך 3 דקות.",
+      "מוסיפים את הגזר והשום ומטגנים עוד דקה תוך כדי ערבוב.",
+      "מוסיפים את שוקי העוף, המים, אבקת מרק העוף והפלפל השחור.",
+      "מביאים לרתיחה ומסירים את הקצף שנוצר.",
+      "מנמיכים את האש, מכסים חלקית ומבשלים במשך 50 עד 60 דקות, עד שהעוף רך ומבושל לחלוטין.",
+      "מוציאים את השוקיים, מפרידים היטב את הבשר מהעצמות, העור והסחוסים, מפוררים לחתיכות קטנות ומחזירים לסיר.",
+      "מוסיפים את האפונה ומבשלים במשך 5 דקות, עד שהיא רכה.",
+      "מוסיפים את האטריות ומבשלים בהתאם להוראות שעל האריזה.",
+      "טועמים ומתקנים תיבול במידת הצורך."
+    ],
+    tip:[
+      "אין צורך להוסיף מלח מראש, אבקת מרק העוף כבר מכילה מלח.",
+      "אין צורך בכורכום או בפפריקה.",
+      "לרומי כדאי למעוך קלות את האפונה ולהגיש את המרק פושר.",
+      "ניתן לשמור במקרר עד 3 ימים, לאחר קירור מהיר.",
+      "האטריות סופגות נוזלים במקרר, ולכן בחימום חוזר כדאי להוסיף מעט מים."
+    ]
   }
 ];
 
@@ -328,7 +364,7 @@ function renderRecipe(r){
         <li><button class="step" type="button" data-step="${i}" aria-pressed="${view.steps.has(i)}">
           <span class="n">${i+1}</span><span>${esc(s)}</span></button></li>`).join("")}
       </ol>
-      ${r.tip ? `<div class="tip"><b>טיפ</b>${esc(r.tip)}</div>` : ""}
+      ${Array.isArray(r.tip) ? `<div class="tip"><b>דגשים</b><ul>${r.tip.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : r.tip ? `<div class="tip"><b>טיפ</b>${esc(r.tip)}</div>` : ""}
       <div class="actions">
         <button class="btn" type="button" data-copy>העתקת רשימת קניות</button>
         <button class="btn" type="button" data-reset>ניקוי סימונים</button>
