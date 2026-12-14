@@ -162,12 +162,16 @@ ul.ings,ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:
 .tip b{font-family:var(--display);font-size:28px;line-height:1;display:block;margin-bottom:2px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .btn{height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--ink);font-weight:700;background:var(--surface)}
+.ptr{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;z-index:20;transform:translate(-50%,-80px);
+  background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.ptr.snap{transition:transform .2s ease}
 .view-in{animation:rise .28s ease both}
 @keyframes rise{from{transform:translateY(14px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.view-in{animation:none}.card{transition:none}}
 </style>
 </head>
 <body>
+<div class="ptr" id="ptr" aria-live="polite">משכו לרענון</div>
 <div class="wrap">
 
   <main id="list">
@@ -428,6 +432,42 @@ $("#q").addEventListener("input", e => { state.q = e.target.value; renderList();
 
 renderChips();
 route();
+
+/* ---------- refresh: pull down at the top, and auto-check when the app comes back to the screen ---------- */
+const BUILD="20261214-193015";
+async function refresh(force){
+  try{
+    const t = await (await fetch("index.html?b=" + Date.now(), {cache:"no-store"})).text();
+    const m = t.match(/const BUILD="([^"]+)"/), next = m ? m[1] : "";
+    let tried = ""; try{ tried = sessionStorage.getItem("recipes.tried") || "" }catch(e){}
+    if (!force && (!next || next === BUILD || tried === next)) return;
+    try{ sessionStorage.setItem("recipes.tried", next) }catch(e){}
+    await fetch(location.pathname, {cache:"reload"}).catch(() => {});
+    location.reload();
+  }catch(e){
+    if (force){ ptr.textContent = "אין חיבור, נסו שוב"; setTimeout(hidePtr, 1500); }
+  }
+}
+const ptr = $("#ptr");
+let pullY = null, pull = 0, busy = false;
+function hidePtr(){ busy = false; ptr.classList.add("snap"); ptr.style.transform = ""; ptr.textContent = "משכו לרענון"; }
+addEventListener("touchstart", e => { pullY = (!busy && window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pull = 0; }, {passive:true});
+addEventListener("touchmove", e => {
+  if (pullY == null) return;
+  pull = (e.touches[0].clientY - pullY) / 2;
+  if (pull <= 0 || window.scrollY > 0){ pull = 0; ptr.style.transform = ""; return; }
+  ptr.classList.remove("snap");
+  ptr.style.transform = `translate(-50%,${Math.min(pull, 90) - 60}px)`;
+  ptr.textContent = pull >= 70 ? "שחררו לרענון" : "משכו לרענון";
+}, {passive:true});
+addEventListener("touchend", () => {
+  if (pullY == null) return;
+  pullY = null;
+  if (pull >= 70){ busy = true; ptr.classList.add("snap"); ptr.style.transform = "translate(-50%,12px)"; ptr.textContent = "מרענן…"; refresh(true); }
+  else hidePtr();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
+refresh(false);
 </script>
 </body>
 </html>
