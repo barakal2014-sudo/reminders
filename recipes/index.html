@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מתכונים">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F5EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1D1A" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>המתכונים שלי</title>
+<meta name="claude:search" content="ספר מתכונים אישי בעברית, מותאם לאייפון. מחפשים מתכון לפי שם או מרכיב, מסננים לפי קטגוריה, מסמנים מועדפים, משנים מספר מנות ומסמנים מרכיבים ושלבים תוך כדי בישול. Personal Hebrew recipe book app with search, category filters, favorites and a servings scaler.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a tiled-kitchen notebook. Tall condensed poster titles (the one bold move),
+   quiet pistachio surfaces, one saffron accent. Two-column card grid, full-screen recipe page. */
+:root{
+  --bg:#F2F5EC;
+  --surface:#FFFFFF;
+  --ink:#15302A;
+  --muted:#5C6F67;
+  --line:#D9E0D2;
+  --accent:#F2B705;
+  --on-accent:#15302A;
+  --hot:#D4412C;
+  --cover-s:62%;
+  --cover-l:86%;
+  --shadow:0 1px 2px rgba(21,48,42,.06),0 8px 24px rgba(21,48,42,.07);
+  --display:"Karantina","Arial Narrow",Impact,sans-serif;
+  --body:"Assistant","Arial Hebrew",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1D1A;--surface:#172C27;--ink:#EDF2E4;--muted:#9BAFA6;--line:#27423B;
+    --accent:#F2B705;--on-accent:#15302A;--hot:#F0654F;--cover-s:34%;--cover-l:25%;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1D1A;--surface:#172C27;--ink:#EDF2E4;--muted:#9BAFA6;--line:#27423B;
+  --accent:#F2B705;--on-accent:#15302A;--hot:#F0654F;--cover-s:34%;--cover-l:25%;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--body);font-size:17px;line-height:1.5;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:env(safe-area-inset-top) 16px calc(48px + env(safe-area-inset-bottom))}
+
+/* ---------- list view ---------- */
+.masthead{padding:28px 0 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.masthead h1{
+  font-family:var(--display);font-weight:700;font-size:clamp(64px,19vw,104px);
+  line-height:.82;margin:0;letter-spacing:.01em;text-wrap:balance;
+}
+.masthead h1 span{display:inline-block;background:var(--accent);color:var(--on-accent);padding:0 .12em;transform:rotate(-2deg)}
+.count{font-family:var(--display);font-size:26px;line-height:1;color:var(--muted);text-align:left;white-space:nowrap;padding-bottom:6px}
+.count b{display:block;font-size:54px;color:var(--ink);font-weight:700}
+
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;display:flex;flex-direction:column;gap:10px}
+.search{position:relative}
+.search input{
+  width:100%;height:50px;border-radius:14px;border:2px solid var(--ink);
+  background:var(--surface);padding:0 46px 0 44px;font-size:17px;
+}
+.search input::placeholder{color:var(--muted)}
+.search svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--ink);pointer-events:none}
+.search .clear{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;font-size:22px;line-height:1;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;height:38px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--surface);font-weight:600;font-size:15px;white-space:nowrap;
+}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.fav[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:#fff}
+
+.notice{
+  margin:6px 0 14px;padding:12px 14px;border-radius:14px;border:1.5px dashed var(--muted);
+  color:var(--muted);font-size:15px;
+}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{
+  position:relative;display:flex;flex-direction:column;text-align:right;width:100%;
+  background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);
+  transition:transform .15s ease;
+}
+.card:active{transform:scale(.97)}
+.cover{
+  background:
+    radial-gradient(circle at 1px 1px,hsl(var(--h) 40% 50% / .22) 1.5px,transparent 0) 0 0/14px 14px,
+    hsl(var(--h) var(--cover-s) var(--cover-l));
+  display:grid;place-items:center;
+}
+.card .cover{aspect-ratio:1/.82;font-size:64px}
+.card .body{padding:10px 12px 13px;display:flex;flex-direction:column;gap:3px}
+.card h2{font-family:var(--display);font-weight:700;font-size:32px;line-height:.92;margin:0;overflow-wrap:anywhere}
+.card .meta{font-size:14px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.tag-demo{position:absolute;top:10px;right:10px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.heart{
+  position:absolute;top:6px;left:6px;width:40px;height:40px;border-radius:50%;
+  background:var(--surface);display:grid;place-items:center;
+}
+.heart svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2}
+.heart[aria-pressed="true"] svg{fill:var(--hot);stroke:var(--hot)}
+.empty{grid-column:1/-1;text-align:center;padding:48px 12px;color:var(--muted)}
+.empty b{display:block;font-family:var(--display);font-size:44px;line-height:1;color:var(--ink)}
+
+/* ---------- recipe view ---------- */
+.hero{position:relative;margin:0 -16px;height:230px;font-size:120px}
+.hero .cover{position:absolute;inset:0}
+.back,.hero .heart{position:absolute;top:14px;width:46px;height:46px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow)}
+.back{right:16px}.hero .heart{left:16px}
+.back svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.4}
+.sheet{position:relative;margin:-26px -16px 0;padding:22px 16px 0;background:var(--bg);border-radius:26px 26px 0 0}
+.sheet h1{font-family:var(--display);font-weight:700;font-size:clamp(56px,16vw,84px);line-height:.85;margin:0 0 8px;text-wrap:balance}
+.sheet .desc{color:var(--muted);margin:0 0 16px;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.fact{background:var(--surface);border-radius:14px;padding:10px 8px;text-align:center}
+.fact b{display:block;font-family:var(--display);font-size:30px;line-height:1;font-weight:700}
+.fact span{font-size:13px;color:var(--muted)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 10px}
+.sec-head h2{font-family:var(--display);font-weight:700;font-size:44px;line-height:1;margin:0}
+.stepper{display:flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:4px;border:1.5px solid var(--line)}
+.stepper button{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:22px;font-weight:700;line-height:1}
+.stepper output{min-width:74px;text-align:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.group{font-weight:700;color:var(--muted);font-size:14px;margin:14px 4px 6px}
+ul.ings,ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ing{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:right;
+  background:var(--surface);border-radius:14px;padding:11px 12px;min-height:50px;
+}
+.box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center}
+.box svg{width:14px;height:14px;stroke:var(--on-accent);stroke-width:3.4;fill:none;opacity:0}
+.ing .alt{color:var(--muted);white-space:nowrap}
+.ing .q{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ing[aria-pressed="true"]{opacity:.5}
+.ing[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.ing[aria-pressed="true"] .box svg{opacity:1}
+.ing[aria-pressed="true"] .txt{text-decoration:line-through}
+.step{display:flex;gap:14px;width:100%;text-align:right;background:var(--surface);border-radius:16px;padding:14px;align-items:flex-start}
+.step .n{flex:none;font-family:var(--display);font-weight:700;font-size:46px;line-height:.8;width:34px;text-align:center;color:var(--ink)}
+.step[aria-pressed="true"]{opacity:.45}
+.step[aria-pressed="true"] .n{color:var(--muted)}
+.tip{margin-top:22px;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:14px 16px}
+.tip b{font-family:var(--display);font-size:28px;line-height:1;display:block;margin-bottom:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--ink);font-weight:700;background:var(--surface)}
+.view-in{animation:rise .28s ease both}
+@keyframes rise{from{transform:translateY(14px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.view-in{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <main id="list">
+    <header class="masthead">
+      <h1>המתכונים <span>שלי</span></h1>
+      <div class="count"><b id="count">0</b>מתכונים</div>
+    </header>
+    <div class="tools">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="חיפוש לפי שם או מרכיב" aria-label="חיפוש מתכון">
+        <button class="clear" id="clear" type="button" aria-label="ניקוי החיפוש" hidden>×</button>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <p class="notice" id="notice" hidden>כרגע מוצגים מתכוני דוגמה. שלחו לי את המתכונים שלכם כטקסט והם יחליפו אותם.</p>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <main id="recipe" hidden></main>
+</div>
+
+<script>
+/* =====================================================================
+   המתכונים — כל מתכון הוא אובייקט אחד ברשימה הזו.
+   q = כמות (מספר, או null כשאין), u = יחידה, n = שם המרכיב, g = כותרת קבוצה (לא חובה)
+   ===================================================================== */
+const RECIPES = [
+  {
+    id:"pancakes", name:"פנקייקים רכים", emoji:"🥞", hue:36, cat:"ארוחת בוקר",
+    desc:"פנקייקים אווריריים מבלילה מהירה בקערה אחת.", time:20, serves:12, unit:"יחידות", level:"קל",
+    tags:["פנקייק","מתוק","ילדים","מחבת","חלבי"],
+    ings:[
+      {q:1,u:"כוס",n:"קמח תופח",a:{q:140,u:"גרם"}},
+      {q:1,u:"",n:"ביצה"},
+      {q:0.75,u:"כוס",n:"חלב",a:{q:180,u:"מ״ל"}},
+      {q:2,u:"כפות",n:"סוכר"},
+      {q:2,u:"כפות",n:"שמן"},
+      {q:1,u:"כפית",n:"תמצית וניל"},
+      {q:null,u:"",n:"קורט קטן מלח"}
+    ],
+    steps:[
+      "טורפים בקערה ביצה, חלב, סוכר, שמן ווניל.",
+      "מוסיפים קמח תופח ומלח.",
+      "מערבבים רק עד שהקמח נטמע. לא צריך להגיע לבלילה חלקה לחלוטין, ערבוב יתר יכול להפוך את הפנקייקים לדחוסים.",
+      "נותנים לבלילה לנוח 5 דקות.",
+      "מחממים מחבת נון סטיק על אש בינונית נמוכה ומשמנים ממש מעט.",
+      "יוצקים כ-2 כפות בלילה לכל פנקייק.",
+      "כשהחלק העליון מתחיל להראות בועות והשוליים מתייצבים, הופכים.",
+      "מטגנים את הצד השני עוד כחצי דקה עד דקה."
+    ],
+    tip:"הבלילה צריכה להיות סמיכה אבל עדיין להישפך מהכף. אם היא סמיכה מדי, מוסיפים כף חלב בכל פעם. מקפידים על אש בינונית נמוכה, אחרת הפנקייקים משחימים לפני שנוצרות בועות."
+  }
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s).toLowerCase().replace(/[֑-ׇ]/g,"").replace(/["'׳״\-–,.]/g," ").replace(/\s+/g," ").trim();
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+const FRACS = [[0,""],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];
+function fmtQty(x){
+  if (x >= 20) return String(Math.round(x/5)*5 === x ? x : Math.round(x));
+  let whole = Math.floor(x), f = x - whole, best = FRACS[0];
+  for (const fr of FRACS) if (Math.abs(fr[0]-f) < Math.abs(best[0]-f)) best = fr;
+  if (best[0] === 1) { whole += 1; best = FRACS[0]; }
+  if (!whole && !best[1]) return "⅛";
+  return (whole || "") + best[1];
+}
+const fmtTime = m => m >= 60 ? (Math.floor(m/60) + (m%60 ? ":" + String(m%60).padStart(2,"0") : "") + " שע׳") : m + " דק׳";
+
+/* ---------- state ---------- */
+let favs = new Set(store.get("recipes.favs", []));
+let state = { q:"", cat:"הכל", favOnly:false, quick:false };
+let view = { servings:0, ings:new Set(), steps:new Set() };
+let listScroll = 0;
+
+const heartSvg = '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
+
+/* ---------- list ---------- */
+function renderChips(){
+  const cats = ["הכל", ...new Set(RECIPES.map(r => r.cat))];
+  $("#chips").innerHTML =
+    `<button class="chip fav" type="button" data-fav aria-pressed="${state.favOnly}">♥ מועדפים</button>` +
+    `<button class="chip" type="button" data-quick aria-pressed="${state.quick}">עד 30 דק׳</button>` +
+    cats.map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${state.cat===c}">${esc(c)}</button>`).join("");
+}
+function matches(r){
+  if (state.favOnly && !favs.has(r.id)) return false;
+  if (state.quick && r.time > 30) return false;
+  if (state.cat !== "הכל" && r.cat !== state.cat) return false;
+  const q = norm(state.q);
+  if (!q) return true;
+  const hay = norm([r.name, r.cat, r.desc, ...(r.tags||[]), ...r.ings.map(i => i.n)].join(" "));
+  return q.split(" ").every(w => hay.includes(w));
+}
+function renderList(){
+  const items = RECIPES.filter(matches);
+  $("#count").textContent = RECIPES.length;
+  $("#notice").hidden = !RECIPES.some(r => r.demo);
+  $("#clear").hidden = !state.q;
+  $("#grid").innerHTML = items.length ? items.map(r => `
+    <div class="card" style="--h:${r.hue}">
+      <button type="button" data-open="${r.id}" style="display:contents" aria-label="${esc(r.name)}">
+        <div class="cover" aria-hidden="true">${r.emoji}</div>
+        <div class="body">
+          <h2>${esc(r.name)}</h2>
+          <div class="meta"><span>${fmtTime(r.time)}</span><span>·</span><span>${esc(r.level)}</span></div>
+        </div>
+      </button>
+      ${r.demo ? '<span class="tag-demo">דוגמה</span>' : ''}
+      <button class="heart" type="button" data-heart="${r.id}" aria-pressed="${favs.has(r.id)}" aria-label="הוספה למועדפים">${heartSvg}</button>
+    </div>`).join("")
+    : `<div class="empty"><b>לא נמצא מתכון</b>נסו מילה אחרת או הסירו סינון.</div>`;
+}
+
+/* ---------- recipe ---------- */
+function renderRecipe(r){
+  const k = view.servings / r.serves;
+  let ings = "", open = false;
+  r.ings.forEach((i, idx) => {
+    if (i.g){ ings += (open ? "</ul>" : "") + `<div class="group">${esc(i.g)}</div><ul class="ings">`; open = true; }
+    else if (!open){ ings += '<ul class="ings">'; open = true; }
+    const q = i.q == null ? "" : `<span class="q"><bdi dir="ltr">${fmtQty(i.q*k)}</bdi>${i.u ? " " + esc(i.u) : ""}</span> `;
+    const alt = i.a ? ` <span class="alt">(<bdi dir="ltr">${fmtQty(i.a.q*k)}</bdi> ${esc(i.a.u)})</span>` : "";
+    ings += `<li><button class="ing" type="button" data-ing="${idx}" aria-pressed="${view.ings.has(idx)}">
+      <span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="txt">${q}${esc(i.n)}${alt}</span></button></li>`;
+  });
+  ings += "</ul>";
+  $("#recipe").innerHTML = `
+    <div class="hero" style="--h:${r.hue}">
+      <div class="cover" aria-hidden="true">${r.emoji}</div>
+      <button class="back" type="button" data-back aria-label="חזרה לכל המתכונים"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="heart" type="button" data-heart="${r.id}" aria-pressed="${favs.has(r.id)}" aria-label="הוספה למועדפים">${heartSvg}</button>
+    </div>
+    <article class="sheet">
+      <h1>${esc(r.name)}</h1>
+      ${r.desc ? `<p class="desc">${esc(r.desc)}</p>` : ""}
+      <div class="facts">
+        <div class="fact"><b>${fmtTime(r.time)}</b><span>זמן הכנה</span></div>
+        <div class="fact"><b>${esc(r.level)}</b><span>רמת קושי</span></div>
+        <div class="fact"><b>${esc(r.cat)}</b><span>קטגוריה</span></div>
+      </div>
+      <div class="sec-head">
+        <h2>מרכיבים</h2>
+        <div class="stepper" role="group" aria-label="כמות">
+          <button type="button" data-serv="1" aria-label="יותר מנות">+</button>
+          <output id="serv">${view.servings} ${esc(r.unit||"מנות")}</output>
+          <button type="button" data-serv="-1" aria-label="פחות מנות">−</button>
+        </div>
+      </div>
+      ${ings}
+      <div class="sec-head"><h2>אופן ההכנה</h2></div>
+      <ol class="steps">${r.steps.map((s,i) => `
+        <li><button class="step" type="button" data-step="${i}" aria-pressed="${view.steps.has(i)}">
+          <span class="n">${i+1}</span><span>${esc(s)}</span></button></li>`).join("")}
+      </ol>
+      ${r.tip ? `<div class="tip"><b>טיפ</b>${esc(r.tip)}</div>` : ""}
+      <div class="actions">
+        <button class="btn" type="button" data-copy>העתקת רשימת קניות</button>
+        <button class="btn" type="button" data-reset>ניקוי סימונים</button>
+      </div>
+    </article>`;
+}
+
+/* ---------- routing: #r-<id> opens a recipe ---------- */
+let current = null;
+function route(){
+  const id = decodeURIComponent(location.hash.replace(/^#r-/, ""));
+  const r = location.hash.startsWith("#r-") ? RECIPES.find(x => x.id === id) : null;
+  if (r){
+    if (current !== r){ listScroll = window.scrollY; view = { servings:r.serves, ings:new Set(), steps:new Set() }; }
+    current = r;
+    renderRecipe(r);
+    $("#list").hidden = true; $("#recipe").hidden = false;
+    $("#recipe").classList.add("view-in");
+    window.scrollTo(0,0);
+  } else {
+    current = null;
+    $("#recipe").hidden = true; $("#list").hidden = false;
+    $("#recipe").classList.remove("view-in");
+    renderList();
+    window.scrollTo(0, listScroll);
+  }
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- events ---------- */
+function toggleFav(id){
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  store.set("recipes.favs", [...favs]);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if ("heart" in d){ toggleFav(d.heart); t.setAttribute("aria-pressed", favs.has(d.heart)); if (!current && state.favOnly) renderList(); }
+  else if ("open" in d){ location.hash = "r-" + d.open; }
+  else if ("back" in d){ location.hash = ""; }
+  else if ("cat" in d){ state.cat = d.cat; renderChips(); renderList(); }
+  else if ("fav" in d){ state.favOnly = !state.favOnly; renderChips(); renderList(); }
+  else if ("quick" in d){ state.quick = !state.quick; renderChips(); renderList(); }
+  else if ("ing" in d){ const i = +d.ing; view.ings.has(i) ? view.ings.delete(i) : view.ings.add(i); t.setAttribute("aria-pressed", view.ings.has(i)); }
+  else if ("step" in d){ const i = +d.step; view.steps.has(i) ? view.steps.delete(i) : view.steps.add(i); t.setAttribute("aria-pressed", view.steps.has(i)); }
+  else if ("serv" in d){
+    view.servings = Math.max(1, Math.min(99, view.servings + +d.serv));
+    const y = window.scrollY; renderRecipe(current); window.scrollTo(0,y);
+  }
+  else if ("reset" in d){ view.ings.clear(); view.steps.clear(); const y = window.scrollY; renderRecipe(current); window.scrollTo(0,y); }
+  else if ("copy" in d){
+    const k = view.servings / current.serves;
+    const txt = current.name + " (" + view.servings + " " + (current.unit||"מנות") + ")\n" + current.ings.map(i =>
+      "• " + (i.q == null ? "" : fmtQty(i.q*k) + (i.u ? " " + i.u : "") + " ") + i.n).join("\n");
+    const done = ok => { t.textContent = ok ? "הועתק ✓" : "ההעתקה נחסמה"; setTimeout(() => t.textContent = "העתקת רשימת קניות", 1800); };
+    try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch(err){ done(false); }
+  }
+  else if (t.id === "clear"){ state.q = ""; $("#q").value = ""; renderList(); $("#q").focus(); }
+});
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderList(); });
+
+renderChips();
+route();
+</script>
+</body>
+</html>
