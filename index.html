@@ -233,7 +233,7 @@
 'use strict';
 // ------------------------------------------------------------------ מצב ושמירה מקומית
 var KEY = 'tazkorot-v1';
-var VERSION = '20.12.26-0918';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
+var VERSION = '22.12.26-2023';                                   // מוחלף בזמן הפרסום, ונבדק מול version.txt
 var st = { items: {}, queue: [], v: 0, url: '' };
 try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) st = saved; } catch (e) {}
 var ui = { tab: 'open', q: '', online: null, busy: false, sheet: null };
@@ -711,6 +711,21 @@ window.addEventListener('online', sync);
   if (p.toString()) history.replaceState(null, '', location.pathname);
 })();
 shareUrl();
+// בכל פתיחה: מוודאים שהשרת שולח התראות לכתובת הנוכחית של המכשיר (iOS מחליף אותה לפעמים, ואז התראות לא מגיעות)
+function recheckPush() {
+  if (!st.url || !('serviceWorker' in navigator) || !window.Notification || Notification.permission !== 'granted') return;
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.pushManager.getSubscription().then(function (sub) {
+      if (sub) return sub;
+      return api('info').then(function (r) {
+        var raw = atob(r.pub.replace(/-/g, '+').replace(/_/g, '/')), key = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      });
+    });
+  }).then(function (sub) { if (sub) return api('sub', { endpoint: sub.endpoint, origin: location.origin, auto: 1 }); }).catch(function () {});
+}
+setTimeout(recheckPush, 3000);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js');
   navigator.serviceWorker.addEventListener('message', function (e) {
