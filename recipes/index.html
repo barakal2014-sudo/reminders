@@ -162,6 +162,45 @@ ul.ings,ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:
 .tip b{font-family:var(--display);font-size:28px;line-height:1;display:block;margin-bottom:2px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .btn{height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--ink);font-weight:700;background:var(--surface)}
+/* ---------- editing ---------- */
+.searchrow{display:flex;gap:10px}
+.searchrow .search{flex:1;min-width:0}
+.add{flex:none;width:50px;height:50px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:30px;font-weight:700;line-height:1}
+.hero .editbtn{position:absolute;top:14px;left:72px;height:46px;padding:0 18px;border-radius:999px;background:var(--surface);font-size:17px;font-weight:700;box-shadow:var(--shadow)}
+.foot{margin-top:28px;border-top:1.5px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;font-size:15px;color:var(--muted)}
+.foot .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.link{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px;text-align:right}
+.banner{border:2px solid var(--accent);border-radius:16px;padding:12px 14px;margin:0 0 18px;font-size:16px}
+.banner .actions{margin-top:10px}
+.btn.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.danger{border-color:var(--hot);color:var(--hot)}
+.bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--bg);border-bottom:1.5px solid var(--line)}
+#edit{margin-top:calc(-1 * env(safe-area-inset-top))}
+.bar b{font-family:var(--display);font-size:30px;line-height:1}
+.bar .btn{height:44px}
+.prev{height:120px;border-radius:20px;font-size:72px;margin-top:16px}
+.f{display:block;margin-top:14px}
+.f>span,.lab{display:block;font-weight:700;font-size:15px;color:var(--muted);margin:0 2px 4px}
+.lab{margin-top:14px}
+.in{width:100%;min-width:0;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 12px;font-family:inherit;font-size:17px;line-height:1.4;resize:none;display:block}
+.in.bad{border-color:var(--hot)}
+.err{color:var(--hot);font-weight:700;margin:14px 0 0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#edit input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--surface);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.item .in{background:var(--bg)}
+.item .top{display:flex;gap:6px;align-items:center}
+.item .num{font-family:var(--display);font-weight:700;font-size:32px;line-height:1;flex:1;padding-right:4px}
+.item .qty{flex:0 1 84px}
+.item .unit{flex:1 1 0}
+.ic{flex:none;width:40px;height:44px;border-radius:10px;background:var(--bg);font-size:19px;font-weight:700;line-height:1}
+.ic:disabled{opacity:.3}
+.ic.x{color:var(--hot)}
+.more{font-size:15px}
+.wide{width:100%;margin-top:10px}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 20px);left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:14px;max-width:calc(100vw - 32px);width:max-content;text-align:center}
 .ptr{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;z-index:20;transform:translate(-50%,-80px);
   background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .ptr.snap{transition:transform .2s ease}
@@ -180,19 +219,22 @@ ul.ings,ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:
       <div class="count"><b id="count">0</b>מתכונים</div>
     </header>
     <div class="tools">
-      <div class="search">
+      <div class="searchrow"><div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="חיפוש לפי שם או מרכיב" aria-label="חיפוש מתכון">
         <button class="clear" id="clear" type="button" aria-label="ניקוי החיפוש" hidden>×</button>
-      </div>
+      </div><button class="add" type="button" data-new aria-label="מתכון חדש">+</button></div>
       <div class="chips" id="chips"></div>
     </div>
     <p class="notice" id="notice" hidden>כרגע מוצגים מתכוני דוגמה. שלחו לי את המתכונים שלכם כטקסט והם יחליפו אותם.</p>
     <div class="grid" id="grid"></div>
+    <div class="foot" id="foot"></div>
   </main>
 
   <main id="recipe" hidden></main>
+  <main id="edit" hidden></main>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 /* =====================================================================
@@ -354,9 +396,37 @@ let listScroll = 0;
 
 const heartSvg = '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
 
+/* ---------- edits made on this phone ----------
+   RECIPES above is the published list and is never changed here. Every edit, new recipe or deletion is kept
+   in localStorage: { id: { r:recipe, del:true|undefined, base:signature of the published version it was made on } } */
+let LIST = [], edits = store.get("recipes.edits", {});
+const tipsOf = r => Array.isArray(r.tip) ? r.tip : r.tip ? [r.tip] : [];
+const sig = r => r ? JSON.stringify([r.name,r.emoji,+r.hue,r.cat,r.desc||"",r.time,r.serves,r.unit||"",r.level,r.tags||[],
+  r.ings.map(i => [i.g||"",i.q==null?null:i.q,i.u||"",i.n,i.a?[i.a.q,i.a.u]:0]),r.steps,tipsOf(r)]) : "";
+const baseOf = id => RECIPES.find(r => r.id === id);
+function rebuild(){
+  LIST = RECIPES.filter(r => !(edits[r.id] && edits[r.id].del)).map(r => edits[r.id] ? edits[r.id].r : r);
+  for (const id in edits) if (!baseOf(id) && !edits[id].del) LIST.push(edits[id].r);
+}
+function saveEdits(next){
+  try{ localStorage.setItem("recipes.edits", JSON.stringify(next)); }
+  catch(e){ toast("השמירה בטלפון נכשלה. השינוי לא נשמר."); return false; }
+  edits = next; rebuild();
+  if (state.cat !== "הכל" && !LIST.some(r => r.cat === state.cat)) state.cat = "הכל";
+  renderChips();
+  try{ navigator.storage.persist().catch(() => {}) }catch(e){}
+  return true;
+}
+let toastT;
+function toast(msg){
+  const el = $("#toast"); el.textContent = msg; el.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3000);
+}
+async function copyText(txt){ try{ await navigator.clipboard.writeText(txt); return true }catch(e){ return false } }
+
 /* ---------- list ---------- */
 function renderChips(){
-  const cats = ["הכל", ...new Set(RECIPES.map(r => r.cat))];
+  const cats = ["הכל", ...new Set(LIST.map(r => r.cat))];
   $("#chips").innerHTML =
     `<button class="chip fav" type="button" data-fav aria-pressed="${state.favOnly}">♥ מועדפים</button>` +
     `<button class="chip" type="button" data-quick aria-pressed="${state.quick}">עד 30 דק׳</button>` +
@@ -372,14 +442,15 @@ function matches(r){
   return q.split(" ").every(w => hay.includes(w));
 }
 function renderList(){
-  const items = RECIPES.filter(matches);
-  $("#count").textContent = RECIPES.length;
-  $("#notice").hidden = !RECIPES.some(r => r.demo);
+  const items = LIST.filter(matches);
+  $("#count").textContent = LIST.length;
+  $("#notice").hidden = !LIST.some(r => r.demo);
+  renderFoot();
   $("#clear").hidden = !state.q;
   $("#grid").innerHTML = items.length ? items.map(r => `
-    <div class="card" style="--h:${r.hue}">
+    <div class="card" style="--h:${+r.hue}">
       <button type="button" data-open="${r.id}" style="display:contents" aria-label="${esc(r.name)}">
-        <div class="cover" aria-hidden="true">${r.emoji}</div>
+        <div class="cover" aria-hidden="true">${esc(r.emoji)}</div>
         <div class="body">
           <h2>${esc(r.name)}</h2>
           <div class="meta"><span>${fmtTime(r.time)}</span><span>·</span><span>${esc(r.level)}</span></div>
@@ -406,12 +477,15 @@ function renderRecipe(r){
   });
   ings += "</ul>";
   $("#recipe").innerHTML = `
-    <div class="hero" style="--h:${r.hue}">
-      <div class="cover" aria-hidden="true">${r.emoji}</div>
+    <div class="hero" style="--h:${+r.hue}">
+      <div class="cover" aria-hidden="true">${esc(r.emoji)}</div>
       <button class="back" type="button" data-back aria-label="חזרה לכל המתכונים"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="heart" type="button" data-heart="${r.id}" aria-pressed="${favs.has(r.id)}" aria-label="הוספה למועדפים">${heartSvg}</button>
+      <button class="editbtn" type="button" data-edit="${r.id}">עריכה</button>
     </div>
     <article class="sheet">
+      ${edits[r.id] && baseOf(r.id) && edits[r.id].base !== sig(baseOf(r.id)) ? `<div class="banner">המתכון הזה עודכן באתר אחרי שערכת אותו. מוצגת הגרסה שלך.
+        <div class="actions"><button class="btn" type="button" data-keep>להשאיר את שלי</button><button class="btn" type="button" data-take>לעבור לגרסה מהאתר</button></div></div>` : ""}
       <h1>${esc(r.name)}</h1>
       ${r.desc ? `<p class="desc">${esc(r.desc)}</p>` : ""}
       <div class="facts">
@@ -444,10 +518,13 @@ function renderRecipe(r){
 /* ---------- routing: #r-<id> opens a recipe ---------- */
 let current = null;
 function route(){
-  const id = decodeURIComponent(location.hash.replace(/^#r-/, ""));
-  const r = location.hash.startsWith("#r-") ? RECIPES.find(x => x.id === id) : null;
+  const id = decodeURIComponent(location.hash.replace(/^#[re]-/, ""));
+  if (!$("#list").hidden) listScroll = window.scrollY;
+  if (location.hash.startsWith("#e-") && openEdit(id)) return;
+  form = null; editId = null; $("#edit").hidden = true;
+  const r = location.hash.startsWith("#r-") ? LIST.find(x => x.id === id) : null;
   if (r){
-    if (current !== r){ listScroll = window.scrollY; view = { servings:r.serves, ings:new Set(), steps:new Set() }; }
+    if (current !== r){ view = { servings:r.serves, ings:new Set(), steps:new Set() }; }
     current = r;
     renderRecipe(r);
     $("#list").hidden = true; $("#recipe").hidden = false;
@@ -469,9 +546,13 @@ function toggleFav(id){
   store.set("recipes.favs", [...favs]);
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("button"); if (!t) return;
+  const t = e.target.closest("button"); if (!t || t.closest("#edit,#foot")) return;
   const d = t.dataset;
-  if ("heart" in d){ toggleFav(d.heart); t.setAttribute("aria-pressed", favs.has(d.heart)); if (!current && state.favOnly) renderList(); }
+  if ("edit" in d){ location.hash = "e-" + d.edit; }
+  else if ("new" in d){ location.hash = "e-new"; }
+  else if ("keep" in d){ if (saveEdits({...edits, [current.id]: {...edits[current.id], base:sig(baseOf(current.id))}})) route(); }
+  else if ("take" in d){ if (!armed(t, "השינויים שלי יימחקו. לאשר?")) return; const next = {...edits}; delete next[current.id]; if (saveEdits(next)) route(); }
+  else if ("heart" in d){ toggleFav(d.heart); t.setAttribute("aria-pressed", favs.has(d.heart)); if (!current && state.favOnly) renderList(); }
   else if ("open" in d){ location.hash = "r-" + d.open; }
   else if ("back" in d){ location.hash = ""; }
   else if ("cat" in d){ state.cat = d.cat; renderChips(); renderList(); }
@@ -495,17 +576,225 @@ document.addEventListener("click", e => {
 });
 $("#q").addEventListener("input", e => { state.q = e.target.value; renderList(); });
 
+/* ---------- editor: #e-<id> edits a recipe, #e-new adds one ---------- */
+let form = null, editId = null, formStart = "", formErr = "", bad = "";
+const VF = {"¼":.25,"½":.5,"¾":.75,"⅓":1/3,"⅔":2/3,"⅛":.125};
+/* "" -> null, a number -> number, anything else -> NaN. Accepts 1.5, 1,5, 1/2, 1 1/2, ½, 1½ */
+function parseQty(s){
+  s = String(s).trim().replace(",", ".");
+  if (!s) return null;
+  let m;
+  if ((m = s.match(/^(\d+)?\s*([¼½¾⅓⅔⅛])$/))) return +(m[1]||0) + VF[m[2]];
+  if ((m = s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/)) && +m[3]) return +(m[1]||0) + m[2]/m[3];
+  return /^\d*\.?\d+$/.test(s) ? +s : NaN;
+}
+function editQty(x){
+  if (x == null) return "";
+  const s = fmtQty(x);
+  return Math.abs(parseQty(s) - x) < .001 ? s : String(+x.toFixed(3));
+}
+function toForm(r){
+  return { name:r.name, emoji:r.emoji, hue:r.hue, cat:r.cat, desc:r.desc||"", time:String(r.time||""), serves:String(r.serves||""), unit:r.unit||"",
+    level:r.level, tags:(r.tags||[]).join(", "), steps:[...r.steps], tips:[...tipsOf(r)],
+    ings:r.ings.map(i => ({ g:i.g||"", q:editQty(i.q), u:i.u||"", n:i.n, aq:i.a?editQty(i.a.q):"", au:i.a?i.a.u:"", more:!!(i.g||i.a) })) };
+}
+const newIng = () => ({g:"",q:"",u:"",n:"",aq:"",au:"",more:false});
+const emptyForm = () => ({ name:"", emoji:"🍽️", hue:Math.floor(Math.random()*360), cat:"", desc:"", time:"30", serves:"4", unit:"", level:"קל", tags:"", steps:[""], tips:[], ings:[newIng(),newIng(),newIng()] });
+function fromForm(){
+  formErr = bad = "";
+  const fail = (k, msg) => { if (!formErr){ bad = k; formErr = msg; } };
+  const f = form, t = s => String(s).trim();
+  if (!t(f.name)) fail("name", "חסר שם למתכון.");
+  const time = parseQty(f.time), serves = parseQty(f.serves);
+  if (!(time > 0)) fail("time", "הזמן צריך להיות מספר דקות.");
+  if (!(serves > 0)) fail("serves", "הכמות צריכה להיות מספר גדול מאפס.");
+  const ings = [];
+  f.ings.forEach((i, n) => {
+    if (![i.g,i.q,i.u,i.n,i.aq,i.au].some(t)) return;
+    const q = parseQty(i.q), aq = parseQty(i.aq);
+    if (!t(i.n)) fail(`ings.${n}.n`, "יש מרכיב בלי שם.");
+    if (Number.isNaN(q)) fail(`ings.${n}.q`, `הכמות של ${t(i.n)} צריכה להיות מספר או שבר, למשל 1/2.`);
+    if (Number.isNaN(aq) || (aq == null && t(i.au))) fail(`ings.${n}.aq`, `הכמות הנוספת של ${t(i.n)} צריכה להיות מספר.`);
+    const o = { q, u:t(i.u), n:t(i.n) };
+    if (t(i.g)) o.g = t(i.g);
+    if (aq != null) o.a = { q:aq, u:t(i.au) };
+    ings.push(o);
+  });
+  const lines = a => a.map(t).filter(Boolean), tips = lines(f.tips);
+  if (formErr) return null;
+  const r = { id: editId === "new" ? "my-" + Date.now().toString(36) : editId, name:t(f.name), emoji:t(f.emoji)||"🍽️", hue:+f.hue, cat:t(f.cat)||"כללי",
+    desc:t(f.desc), time, serves, level:f.level, tags:lines(f.tags.split(",")), ings, steps:lines(f.steps), tip: tips.length > 1 ? tips : tips[0] || "" };
+  if (t(f.unit)) r.unit = t(f.unit);
+  return r;
+}
+const inp = (k, v, ph, extra="") => `<input class="in${bad===k?" bad":""}" id="f-${k}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off" ${extra}>`;
+const area = (k, v, ph) => `<textarea class="in${bad===k?" bad":""}" id="f-${k}" data-k="${k}" rows="1" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(v)}</textarea>`;
+const moves = (l, n) => `<button class="ic" type="button" data-mv="${l}.${n}.-1" aria-label="העברה למעלה" ${n?"":"disabled"}>↑</button>
+  <button class="ic" type="button" data-mv="${l}.${n}.1" aria-label="העברה למטה" ${n<form[l].length-1?"":"disabled"}>↓</button>
+  <button class="ic x" type="button" data-rm="${l}.${n}" aria-label="מחיקה">✕</button>`;
+const textRows = (l, ph) => `<div class="rows">${form[l].map((s,n) => `<div class="item"><div class="top"><span class="num">${n+1}</span>${moves(l,n)}</div>${area(`${l}.${n}`, s, ph)}</div>`).join("")}</div>`;
+function renderEdit(){
+  const f = form, cats = [...new Set(LIST.map(r => r.cat))], e = edits[editId];
+  $("#edit").innerHTML = `
+    <div class="bar"><button class="btn" type="button" data-cancel>ביטול</button><b>${editId==="new"?"מתכון חדש":"עריכה"}</b><button class="btn main" type="button" data-save>שמירה</button></div>
+    ${formErr ? `<p class="err" role="alert">${esc(formErr)}</p>` : ""}
+    <div class="cover prev" id="prev" style="--h:${+f.hue}" aria-hidden="true">${esc(f.emoji)}</div>
+    <label class="f"><span>שם המתכון</span>${area("name", f.name, "שם המתכון")}</label>
+    <label class="f"><span>תיאור קצר</span>${area("desc", f.desc, "משפט על המנה")}</label>
+    <div class="cols">
+      <label class="f"><span>אימוג׳י</span>${inp("emoji", f.emoji, "אימוג׳י")}</label>
+      <label class="f"><span>צבע</span><input type="range" min="0" max="359" id="f-hue" data-k="hue" value="${+f.hue}"></label>
+      <label class="f"><span>זמן בדקות</span>${inp("time", f.time, "זמן בדקות", 'inputmode="numeric"')}</label>
+      <label class="f"><span>כמות</span>${inp("serves", f.serves, "כמות", 'inputmode="numeric"')}</label>
+    </div>
+    <label class="f"><span>יחידת הכמות</span>${inp("unit", f.unit, "מנות")}</label>
+    <div class="lab">רמת קושי</div>
+    <div class="pick">${["קל","בינוני","מאתגר"].map(l => `<button class="chip" type="button" data-set="level" data-v="${l}" aria-pressed="${f.level===l}">${l}</button>`).join("")}</div>
+    <label class="f"><span>קטגוריה</span>${inp("cat", f.cat, "קטגוריה קיימת או חדשה")}</label>
+    <div class="pick">${cats.map(c => `<button class="chip" type="button" data-set="cat" data-v="${esc(c)}" aria-pressed="${f.cat===c}">${esc(c)}</button>`).join("")}</div>
+    <label class="f"><span>מילות חיפוש, מופרדות בפסיק</span>${inp("tags", f.tags, "ילדים, מהיר")}</label>
+
+    <div class="sec-head"><h2>מרכיבים</h2></div>
+    <div class="rows">${f.ings.map((i,n) => `<div class="item">
+      <div class="top"><span class="num">${n+1}</span>${moves("ings",n)}</div>
+      <div class="top"><div class="qty">${inp(`ings.${n}.q`, i.q, "כמות")}</div><div class="unit">${inp(`ings.${n}.u`, i.u, "יחידה")}</div></div>
+      ${area(`ings.${n}.n`, i.n, "מרכיב")}
+      ${i.more ? `<div class="top"><div class="qty">${inp(`ings.${n}.aq`, i.aq, "140")}</div><div class="unit">${inp(`ings.${n}.au`, i.au, "גרם (מידה נוספת)")}</div></div>
+        ${inp(`ings.${n}.g`, i.g, "כותרת מעל המרכיב, למשל לרוטב")}`
+        : `<button class="link more" type="button" data-more="${n}">מידה נוספת או כותרת</button>`}
+    </div>`).join("")}</div>
+    <button class="btn wide" type="button" data-plus="ings">+ מרכיב</button>
+
+    <div class="sec-head"><h2>אופן ההכנה</h2></div>
+    ${textRows("steps", "מה עושים בשלב הזה")}
+    <button class="btn wide" type="button" data-plus="steps">+ שלב</button>
+
+    <div class="sec-head"><h2>דגשים</h2></div>
+    ${textRows("tips", "דגש או טיפ")}
+    <button class="btn wide" type="button" data-plus="tips">+ דגש</button>
+
+    <div class="actions">
+      ${e && baseOf(editId) ? '<button class="btn" type="button" data-orig>חזרה למתכון המקורי</button>' : ""}
+      ${editId !== "new" ? '<button class="btn danger" type="button" data-del>מחיקת המתכון</button>' : ""}
+    </div>`;
+  document.querySelectorAll("#edit textarea").forEach(grow);
+}
+function grow(t){ t.style.height = "auto"; t.style.height = t.scrollHeight + 3 + "px"; }
+const keepScroll = fn => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+const dirty = () => form && JSON.stringify(form) !== formStart;
+/* The draft survives the app being closed in the middle of an edit. */
+const saveDraft = () => store.set("recipes.draft", dirty() ? { id:editId, form } : null);
+function openEdit(id){
+  const r = LIST.find(x => x.id === id);
+  if (!r && id !== "new") return false;
+  if (editId !== id || !form){
+    editId = id; formErr = bad = "";
+    form = r ? toForm(r) : emptyForm(); formStart = JSON.stringify(form);
+    const d = store.get("recipes.draft", null);
+    if (d && d.id === id){ form = d.form; toast("המשכנו מהשינויים שלא נשמרו"); }
+  }
+  $("#list").hidden = $("#recipe").hidden = true; $("#edit").hidden = false;
+  renderEdit(); window.scrollTo(0,0);
+  return true;
+}
+function closeEdit(hash){ store.set("recipes.draft", null); form = null; editId = null; current = null; location.replace(hash); }
+/* A second tap within 4 seconds confirms. */
+function armed(t, msg){
+  if (t.dataset.armed) return true;
+  const old = t.textContent; t.dataset.armed = 1; t.textContent = msg;
+  setTimeout(() => { delete t.dataset.armed; t.textContent = old; }, 4000);
+  return false;
+}
+$("#edit").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const p = k.split("."), v = e.target.value;
+  if (p.length === 1) form[k] = v; else if (p.length === 2) form[p[0]][p[1]] = v; else form[p[0]][p[1]][p[2]] = v;
+  e.target.classList.remove("bad");
+  if (k === "emoji") $("#prev").textContent = v;
+  if (k === "hue") $("#prev").style.setProperty("--h", +v);
+  if (k === "cat") document.querySelectorAll('#edit [data-set="cat"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  if (e.target.tagName === "TEXTAREA") grow(e.target);
+  saveDraft();
+});
+$("#edit").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if ("cancel" in d){
+    if (dirty() && !armed(t, "לצאת בלי לשמור?")) return;
+    closeEdit(editId === "new" ? "#" : "#r-" + editId);
+  }
+  else if ("save" in d){
+    const r = fromForm();
+    if (!r){ renderEdit(); const b = document.getElementById("f-" + bad); if (b){ b.scrollIntoView({block:"center"}); b.focus({preventScroll:true}); } toast(formErr); return; }
+    const next = {...edits}, base = baseOf(r.id);
+    if (base && sig(base) === sig(r)) delete next[r.id]; else next[r.id] = { r, base:sig(base) };
+    if (saveEdits(next)){ closeEdit("#r-" + r.id); toast("נשמר"); }
+  }
+  else if ("orig" in d){
+    if (!armed(t, "לבטל את כל השינויים שלי?")) return;
+    const next = {...edits}, id = editId; delete next[id];
+    if (saveEdits(next)) closeEdit("#r-" + id);
+  }
+  else if ("del" in d){
+    if (!armed(t, "למחוק? לחיצה נוספת לאישור")) return;
+    const id = editId;
+    if (saveEdits({...edits, [id]: { ...(edits[id] || { base:sig(baseOf(id)) }), r:LIST.find(x => x.id === id), del:true }})){ closeEdit("#"); toast("נמחק. אפשר לשחזר בתחתית הרשימה"); }
+  }
+  else {
+    if ("set" in d) form[d.set] = d.v;
+    else if ("more" in d) form.ings[d.more].more = true;
+    else if ("plus" in d) form[d.plus].push(d.plus === "ings" ? newIng() : "");
+    else if ("rm" in d){ const [l,n] = d.rm.split("."); form[l].splice(+n, 1); }
+    else if ("mv" in d){ const [l,n,s] = d.mv.split("."), a = form[l], x = a.splice(+n, 1)[0]; a.splice(+n + +s, 0, x); }
+    else return;
+    keepScroll(renderEdit); saveDraft();
+    if ("plus" in d) document.getElementById("f-" + d.plus + "." + (form[d.plus].length-1) + (d.plus === "ings" ? ".q" : "")).focus();
+  }
+});
+
+/* ---------- below the list: deleted recipes and backup ---------- */
+function renderFoot(){
+  const gone = Object.keys(edits).filter(id => edits[id].del), n = Object.keys(edits).length;
+  $("#foot").innerHTML = gone.map(id => `<div class="row"><span>נמחק: ${esc(edits[id].r.name)}</span><button class="link" type="button" data-undel="${esc(id)}">שחזור</button></div>`).join("") +
+    (n ? `<div>השינויים שלך שמורים רק בטלפון הזה.</div><button class="link" type="button" data-backup>העתקת גיבוי של השינויים</button>` : "") +
+    `<button class="link" type="button" data-import>שחזור מגיבוי</button>
+     <div id="imp" hidden><textarea class="in" id="imptext" rows="3" placeholder="להדביק כאן את הגיבוי" aria-label="טקסט הגיבוי"></textarea><button class="btn wide" type="button" data-doimport>שחזור</button></div>`;
+}
+$("#foot").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if ("undel" in d){
+    const next = {...edits}, x = {...next[d.undel]}, b = baseOf(d.undel); delete x.del;
+    if (b && sig(b) === sig(x.r)) delete next[d.undel]; else next[d.undel] = x;
+    if (saveEdits(next)) keepScroll(renderList);
+  }
+  else if ("backup" in d) toast(await copyText(JSON.stringify({recipesBackup:1, edits})) ? "הגיבוי הועתק. כדאי להדביק אותו בפתקים" : "ההעתקה נחסמה");
+  else if ("import" in d) $("#imp").hidden = !$("#imp").hidden;
+  else if ("doimport" in d){
+    let b = null;
+    try{ b = JSON.parse($("#imptext").value).edits; for (const id in b){ if (!/^[\w-]+$/.test(id) || b[id].r.id !== id) throw 0; toForm(b[id].r); } }catch(err){ b = null; }
+    if (!b) return toast("זה לא נראה כמו גיבוי של האפליקציה");
+    if (saveEdits({...edits, ...b})){ renderList(); toast("הגיבוי שוחזר"); }
+  }
+});
+
+/* Published version caught up with an edit: the local copy is no longer needed. */
+{ const next = {...edits}; let ch = false;
+  for (const id in next){ const b = baseOf(id); if (b && !next[id].del && sig(b) === sig(next[id].r)){ delete next[id]; ch = true; } }
+  if (ch) store.set("recipes.edits", next), edits = next;
+  rebuild(); }
+
 renderChips();
 route();
 
 /* ---------- refresh: pull down at the top, and auto-check when the app comes back to the screen ---------- */
-const BUILD="20261223-211115";
+const BUILD="20261225-084356";
 async function refresh(force){
   try{
     const t = await (await fetch("index.html?b=" + Date.now(), {cache:"no-store"})).text();
     const m = t.match(/const BUILD="([^"]+)"/), next = m ? m[1] : "";
     let tried = ""; try{ tried = sessionStorage.getItem("recipes.tried") || "" }catch(e){}
-    if (!force && (!next || next === BUILD || tried === next)) return;
+    if (!force && (form || !next || next === BUILD || tried === next)) return;
     try{ sessionStorage.setItem("recipes.tried", next) }catch(e){}
     await fetch(location.pathname, {cache:"reload"}).catch(() => {});
     location.reload();
@@ -516,7 +805,7 @@ async function refresh(force){
 const ptr = $("#ptr");
 let pullY = null, pull = 0, busy = false;
 function hidePtr(){ busy = false; ptr.classList.add("snap"); ptr.style.transform = ""; ptr.textContent = "משכו לרענון"; }
-addEventListener("touchstart", e => { pullY = (!busy && window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pull = 0; }, {passive:true});
+addEventListener("touchstart", e => { pullY = (!busy && !form && window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pull = 0; }, {passive:true});
 addEventListener("touchmove", e => {
   if (pullY == null) return;
   pull = (e.touches[0].clientY - pullY) / 2;
